@@ -10,3 +10,5 @@ python -B script/reproduce.py --run all
 ```
 
 See the [calculation guide](script/README.md), [independent checks](crosscheck/README.md), and [figure instructions](script/tau_pair_phenomenology/README.md) for details.
+
+[group_review/](group_review/README.md) provides a convenient way to review and check the results by organizing related calculations and results into different classes.
