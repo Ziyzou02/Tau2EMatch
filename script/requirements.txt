@@ -1,0 +1,8 @@
+sympy==1.14.0
+mpmath==1.3.0
+gmpy2==2.3.2
+numpy==2.5.4
+matplotlib==3.11.2
+scipy==1.18.1
+# Optional independent sector-decomposition build environment:
+# pySecDec==1.6.5.post1 (install separately on a supported build platform)

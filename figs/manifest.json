@@ -1,0 +1,32 @@
+{
+  "paths_relative_to": "project root",
+  "updated": "2026-10-20",
+  "figures": [
+    {
+      "pdf": "figs/feynman_diagrams/one_loop_tau_leading.pdf",
+      "svg": "figs/feynman_diagrams/one_loop_tau_leading.svg",
+      "drawing_source": "figs/feynman_diagrams/one_loop_tau_leading.svg",
+      "conversion": "Editable SVG master; vector PDF used by the manuscript."
+    },
+    {
+      "pdf": "figs/feynman_diagrams/four_loop_sp_source.pdf",
+      "svg": "figs/feynman_diagrams/four_loop_sp_source.svg",
+      "drawing_source": "figs/feynman_diagrams/four_loop_sp_source.svg",
+      "conversion": "Editable SVG master; vector PDF used by the manuscript."
+    },
+    {
+      "pdf": "figs/edm_joint_constraints_linear.pdf",
+      "drawing_source": "script/tau_pair_phenomenology/phenomenology.py",
+      "coordinate_presentation": "d_tau(m_tau) [1e-17 e cm]; C_SP(m_tau) [1e-3 GeV^-2]",
+      "reference_paper": "https://arxiv.org/abs/2510.23348",
+      "reference_locator": "Table I; projections in manuscript caption.",
+      "verification_record": "numer_out/tau_pair_phenomenology/linear_axes/checks.json",
+      "typography": "Printed-size Computer Modern text; statistical interpretation is in the manuscript caption.",
+      "confidence_level": 0.95,
+      "delta_chi2": 5.991464547107982,
+      "degrees_of_freedom": 2,
+      "correlation_assumed": 0.0,
+      "interpretation": "Approximate uncorrelated Gaussian joint tau contours; separate electron 90% C.L. band."
+    }
+  ]
+}

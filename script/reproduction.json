@@ -1,0 +1,2098 @@
+{
+  "schema_version": 1,
+  "scope": "Reproduction recipe for the manuscript calculations, with stage commands, prerequisites, generated outputs and declared checks.",
+  "dependencies": {
+    "python": {
+      "version": ">=3.12",
+      "packages": [
+        "sympy",
+        "gmpy2",
+        "mpmath",
+        "numpy",
+        "scipy",
+        "matplotlib"
+      ],
+      "note": "Needed packages vary by selected calculation; coefficient generators use the exact BMHV Python engine."
+    },
+    "wolfram": {
+      "kernel": "Wolfram command-line kernel, -noinit",
+      "packages": [
+        "FeynCalc",
+        "FeynHelpers",
+        "Package-X",
+        "pinned project-local LiteRed2"
+      ],
+      "note": "Set BMHV_WOLFRAM to a kernel executable (wolfram, WolframKernel or math), not WolframScript. Sources require -noinit in $CommandLine; FeynCalc must be on that clean kernel $Path and configured to autoload FeynHelpers, with Package-X available. Obtain LiteRed2 separately under its upstream terms; the pinned local source is loaded explicitly."
+    },
+    "julia": {
+      "version": "1.13 (Project.toml compatibility)",
+      "projects": [
+        "script/three_loop_tau_edm/Project.toml",
+        "script/four_loop_sp_edm/Project.toml"
+      ],
+      "setup": [
+        "julia --project=script/three_loop_tau_edm -e \"using Pkg; Pkg.instantiate()\"",
+        "julia --project=script/four_loop_sp_edm -e \"using Pkg; Pkg.instantiate()\""
+      ]
+    }
+  },
+  "required_sources": [
+    "script/common/runtime.py",
+    "script/common/evanescent_scheme.wl",
+    "script/common/matching_constants.toml",
+    "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
+    "script/three_loop_tau_edm/Project.toml",
+    "script/four_loop_sp_edm/Project.toml",
+    "script/common/portable_io.wl"
+  ],
+  "paper_pipeline": [
+    "assembly",
+    "coefficients"
+  ],
+  "stages": {
+    "one-loop": {
+      "scope": "One-loop source and QED renormalization plus independent finite integral check.",
+      "depends_on": [],
+      "requires": [],
+      "steps": [
+        {
+          "engine": "wolfram",
+          "source": "script/one_loop_tau_edm/run_all.wl",
+          "outputs": [
+            "numer_out/one_loop_tau_edm/source_results.wl",
+            "numer_out/one_loop_tau_edm/renormalized_result.wl"
+          ],
+          "checks": [
+            "numer_out/one_loop_tau_edm/renormalization_checks.json"
+          ]
+        }
+      ]
+    },
+    "three-loop": {
+      "scope": "Regenerate the ordinary three-loop transfer and its LiteRed basis; finite zeta constant is a separate quadrature.",
+      "depends_on": [],
+      "requires": [],
+      "steps": [
+        {
+          "engine": "wolfram",
+          "source": "script/three_loop_tau_edm/run_all.wl",
+          "outputs": [
+            "numer_out/three_loop_tau_edm/analytic_result.wl",
+            "numer_out/three_loop_tau_edm/integrated_diagrams.wl",
+            "numer_out/three_loop_tau_edm/litered_basis/edmVac",
+            "numer_out/three_loop_tau_edm/reproduction_checks.json",
+            "numer_out/three_loop_tau_edm/integrated_family_sums.wl",
+            "numer_out/three_loop_tau_edm/charge_conjugation_checks.json",
+            "numer_out/three_loop_tau_edm/master_integrals.wl",
+            "numer_out/three_loop_tau_edm/vacuum_family.json"
+          ],
+          "checks": []
+        },
+        {
+          "engine": "julia",
+          "source": "script/three_loop_tau_edm/finite_constants.jl",
+          "outputs": [
+            "numer_out/three_loop_tau_edm/finite_constants.json"
+          ],
+          "checks": [],
+          "project": "script/three_loop_tau_edm"
+        }
+      ]
+    },
+    "four-loop-kernels": {
+      "scope": "Derive the finite I13/I22 kernels and source subloops; no quadrature or general four-loop analytic IBP.",
+      "depends_on": [
+        "one-loop",
+        "three-loop"
+      ],
+      "requires": [
+        "numer_out/three_loop_tau_edm/integrated_diagrams.wl",
+        "numer_out/one_loop_tau_edm/source_results.wl",
+        "numer_out/three_loop_tau_edm/reproduction_checks.json"
+      ],
+      "steps": [
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/diagram_inventory.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/diagram_inventory.json"
+          ],
+          "checks": []
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/contact_tensor.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/contractions.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/contractions_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/two_photon_triangles.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/two_photon_triangles.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/two_photon_triangle_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/route_preflight.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/candidate_vacuum_coordinates.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/route_preflight.json"
+          ],
+          "inputs": [
+            "numer_out/three_loop_tau_edm/reproduction_checks.json",
+            "script/three_loop_tau_edm/diagram_inventory.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/external_bubble_analytic.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/external_bubble_analytic.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/external_bubble_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/diagram_inventory.json",
+            "numer_out/three_loop_tau_edm/reproduction_checks.json",
+            "numer_out/three_loop_tau_edm/integrated_diagrams.wl",
+            "numer_out/three_loop_tau_edm/integrated_family_sums.wl",
+            "numer_out/one_loop_tau_edm/source_results.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/weighted_13_integrands.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/weighted_13_integrands.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/weighted_13_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/diagram_inventory.json",
+            "numer_out/four_loop_sp_edm/contractions_checks.json",
+            "numer_out/four_loop_sp_edm/route_preflight.json",
+            "numer_out/three_loop_tau_edm/reproduction_checks.json",
+            "numer_out/three_loop_tau_edm/charge_conjugation_checks.json",
+            "script/three_loop_tau_edm/amplitudes.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/vacuum_13_family.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/vacuum_13_family.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/vacuum_13_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/diagram_inventory.json",
+            "numer_out/four_loop_sp_edm/weighted_13_checks.json",
+            "numer_out/four_loop_sp_edm/weighted_13_integrands.wl",
+            "numer_out/four_loop_sp_edm/contractions_checks.json",
+            "numer_out/three_loop_tau_edm/reproduction_checks.json",
+            "numer_out/three_loop_tau_edm/vacuum_family.json",
+            "script/three_loop_tau_edm/amplitudes.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/sew_22.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/sewn_22_scalar.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/sewn_22_checks.json"
+          ],
+          "inputs": [
+            "script/three_loop_tau_edm/amplitudes.wl",
+            "numer_out/four_loop_sp_edm/two_photon_triangles.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/sew_22_summary.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/sewn_22_finite4_kernel.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/sewn_22_finite4_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/sewn_22_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/rank3_22_subloops.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/rank3_22_subloop_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/rank3_22_uv_kernel.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/rank3_22_uv_kernel.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/rank3_22_uv_kernel_checks.json"
+          ],
+          "inputs": [
+            "script/three_loop_tau_edm/amplitudes.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/rank3_22_uv_scalar.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/rank3_22_uv_scalar.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/rank3_22_uv_scalar_checks.json"
+          ],
+          "inputs": [
+            "script/three_loop_tau_edm/amplitudes.wl",
+            "numer_out/four_loop_sp_edm/rank3_22_uv_kernel.wl",
+            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/evanescent_22_audit.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/evanescent_22_audit.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/evanescent_22_checks.json"
+          ],
+          "inputs": [
+            "script/three_loop_tau_edm/amplitudes.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/regions_and_22_audit.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/regions_and_22_audit.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/regions_and_22_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/sewn_22_scalar.wl",
+            "numer_out/four_loop_sp_edm/sewn_22_finite4_kernel.wl",
+            "numer_out/four_loop_sp_edm/contractions.wl",
+            "numer_out/four_loop_sp_edm/two_photon_triangles.wl",
+            "numer_out/four_loop_sp_edm/contractions_checks.json",
+            "numer_out/four_loop_sp_edm/two_photon_triangle_checks.json",
+            "numer_out/four_loop_sp_edm/evanescent_22_audit.wl",
+            "numer_out/four_loop_sp_edm/evanescent_22_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite22_export.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite22/kernel.wl",
+            "numer_out/four_loop_sp_edm/finite22/kernel.jl",
+            "numer_out/four_loop_sp_edm/finite22/kernel.json"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/two_photon_triangles.wl",
+            "numer_out/four_loop_sp_edm/sewn_22_finite4_kernel.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_derive.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/combined_scalar.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/finite13/combined_scalar_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/vacuum_13_family.wl",
+            "numer_out/four_loop_sp_edm/vacuum_13_checks.json",
+            "numer_out/three_loop_tau_edm/integrated_diagrams.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_tau_parametric.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/tau_parametric.wl"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/combined_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_soft_residues.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/soft_k2.wl",
+            "numer_out/four_loop_sp_edm/finite13/soft_k3.wl"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/combined_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_soft_integrate.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/soft_combined.wl"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/soft_k2.wl",
+            "numer_out/four_loop_sp_edm/finite13/soft_k3.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_dimensional_conversion.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/soft_conversion.wl"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/soft_combined.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_soft_unaveraged.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/soft_unaveraged.wl"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/soft_combined.wl",
+            "numer_out/four_loop_sp_edm/finite13/soft_k2.wl",
+            "numer_out/four_loop_sp_edm/finite13/soft_k3.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_native_soft_check.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/native_direct_soft_checks.wl"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/tau_parametric.wl",
+            "numer_out/four_loop_sp_edm/finite13/soft_unaveraged.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_native_soft_integrate.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/native_direct_soft_checks.wl"
+          ],
+          "checks": []
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_codegen.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/codegen_ast.wl",
+            "numer_out/four_loop_sp_edm/finite13/exact_codegen_cases.toml"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/tau_parametric.wl",
+            "numer_out/four_loop_sp_edm/finite13/native_direct_soft_checks.wl"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/finite13_codegen_checks.jl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/finite13/codegen_exact_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/finite13_audit.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite13/analytic_audit.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/finite13/analytic_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/combined_scalar.wl",
+            "numer_out/four_loop_sp_edm/finite13/tau_parametric.wl",
+            "numer_out/four_loop_sp_edm/finite13/soft_conversion.wl",
+            "numer_out/four_loop_sp_edm/finite13/native_direct_soft_checks.wl",
+            "numer_out/four_loop_sp_edm/finite13/codegen_exact_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/specialfunction/derive.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/analytic.wl",
+            "numer_out/four_loop_sp_edm/specialfunction/clausen_coefficients.tsv",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/soft_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/soft_reflected_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_first_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_second_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_first_reflected_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_second_reflected_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/low_first_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/low_second_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/low_first_reflected_kernel.jl",
+            "numer_out/four_loop_sp_edm/specialfunction/kernels/low_second_reflected_kernel.jl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/analytic_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/codegen_ast.wl"
+          ]
+        }
+      ]
+    },
+    "bmhv-symbolic": {
+      "scope": "Calculate the leading-static BMHV trace, five-coordinate subintegral, endpoint and forest chain in its stated physical-zero prescription.",
+      "depends_on": [
+        "one-loop",
+        "three-loop",
+        "four-loop-kernels"
+      ],
+      "requires": [
+        "numer_out/one_loop_tau_edm/source_results.wl",
+        "numer_out/one_loop_tau_edm/renormalized_result.wl",
+        "numer_out/three_loop_tau_edm/analytic_result.wl",
+        "numer_out/three_loop_tau_edm/master_integrals.wl",
+        "numer_out/three_loop_tau_edm/litered_basis/edmVac",
+        "numer_out/four_loop_sp_edm/rank3_22_subloops.wl",
+        "numer_out/four_loop_sp_edm/finite13/soft_conversion.wl",
+        "numer_out/four_loop_sp_edm/finite22/kernel.wl"
+      ],
+      "steps": [
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/source_conversion.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/conversion_results.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/conversion_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/projector_rotations.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/projector_rotations.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/projector_rotation_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/three_momentum_rotations.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/three_momentum_rotations.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/three_momentum_rotation_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/projector_rotations.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/fourth_rotation_moments.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/fourth_rotation_moments.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/fourth_rotation_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/three_momentum_rotations.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/closed_traces.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_algebra.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_projected33.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_algebra_checks.json",
+            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/closed_traces_expanded_reference.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_expanded_reference.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_expanded_reference_checks.json",
+            "numer_out/four_loop_sp_edm/bmhv/trace_algebra_expanded_reference_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_extra_grades.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_extra_grades.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_extra_grade_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_rotations.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_rotation_results.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_rotation_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_expanded_reference.wl",
+            "numer_out/four_loop_sp_edm/bmhv/projector_rotations.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_fast_checks.wl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_fast_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_projected33.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_expanded_reference.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/finite_evanescents.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_finite_evan_results.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_finite_evan_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_algebra.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_extra_grades.wl",
+            "numer_out/four_loop_sp_edm/bmhv/projector_rotations.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_subloop.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_subloop_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_projected.wl"
+          ],
+          "checks": [],
+          "env": {
+            "BMHV_EVAN13_STAGE": "project"
+          }
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evan13_trace_audit.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_evan13_audit_results.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_evan13_audit_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_projected.wl",
+            "numer_out/four_loop_sp_edm/bmhv/projector_rotations.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_audit.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_ward.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_phase.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_ward_checks.json",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_phase_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_radial.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_radial.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_radial_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_evan13_audit_results.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/rank3_laurent.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/rank3_laurent.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/rank3_laurent_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/mixed_contact.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/conversion_results.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/mixed_feedback.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_algebra.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/mixed_forest.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/conversion_results.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/primitive22_uv.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_uv.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_uv_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_rotation_results.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/primitive22_endpoint.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_endpoint.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_endpoint_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_uv.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/primitive22_simplex.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_simplex.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_simplex_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_endpoint.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/mixed_feedback_regions.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_regions.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_region_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/primitive22_uv.wl",
+            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/mixed_feedback_all_eps_kernel.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps_kernel.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps_kernel_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_algebra.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps_kernel.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_regions.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_inventory.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_inventory.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_inventory_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_raw.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_raw_projected.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_raw_projected_checks.json",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_raw_structural_checks.json"
+          ],
+          "env": {
+            "BMHV_EHAT_STAGE": "project"
+          },
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_subloop.wl",
+            "script/four_loop_sp_edm/bmhv/projection_blades.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_scalar.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_scalar_results.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_scalar_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_raw_projected.wl",
+            "numer_out/four_loop_sp_edm/bmhv/three_momentum_rotations.wl",
+            "numer_out/four_loop_sp_edm/bmhv/fourth_rotation_moments.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_ibp.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_ibp_results.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_ibp_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_scalar_results.wl",
+            "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
+            "numer_out/three_loop_tau_edm/litered_basis/edmVac"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_integrate.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_integrated.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_integration_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_ibp_results.wl",
+            "script/three_loop_tau_edm/master_integrals.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/mixed_forests_all_eps.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forests_all_eps.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forests_all_eps_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_integrated.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_r_operation.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_r_operation.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_r_operation_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_integrated.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_ibp_results.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forests_all_eps.wl",
+            "script/three_loop_tau_edm/master_integrals.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_projected.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_projected_checks.json",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_structural_checks.json"
+          ],
+          "env": {
+            "BMHV_PBLOCK_STAGE": "project"
+          },
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_raw_projected.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_algebra.wl",
+            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl",
+            "script/four_loop_sp_edm/bmhv/projection_blades.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_scalar.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_scalar.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_scalar_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_projected.wl",
+            "numer_out/four_loop_sp_edm/bmhv/three_momentum_rotations.wl",
+            "numer_out/four_loop_sp_edm/bmhv/fourth_rotation_moments.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_fast.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_projected.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_projected_checks.json",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_structural_checks.json"
+          ],
+          "env": {
+            "BMHV_PBLOCK_STAGE": "project"
+          },
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_raw_projected.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_algebra.wl",
+            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl",
+            "script/four_loop_sp_edm/bmhv/pair_graph_contract.wl",
+            "script/four_loop_sp_edm/bmhv/projection_blades.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_projected.wl",
+            "numer_out/four_loop_sp_edm/bmhv/three_momentum_rotations.wl",
+            "numer_out/four_loop_sp_edm/bmhv/fourth_rotation_moments.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_fast_audit.wl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_audit_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_projected.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_projected.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_ibp.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_ibp.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_basis/hv33Prop"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_ibp_checks.json"
+          ],
+          "env": {
+            "BMHV_PBLOCK_IBP_STAGE": "reduce"
+          },
+          "inputs": [
+            "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_masters.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_masters.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_master_checks.json"
+          ],
+          "inputs": [
+            "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_basis/hv33Prop"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_integrate.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_integrated.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_integration_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_ibp.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_masters.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_ibp.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_ibp.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_basis/hv33Prop"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_ibp_checks.json"
+          ],
+          "env": {
+            "BMHV_PBLOCK_IBP_STAGE": "reduce",
+            "BMHV_PBLOCK_IBP_INPUT": "fast"
+          },
+          "inputs": [
+            "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_fast_integrate.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_integrated.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_integration_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_ibp.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_masters.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_pblock_scalar.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_scalar.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_scalar_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_scalar_results.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_pblock_ibp.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_ibp.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_ibp_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_scalar.wl",
+            "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_basis/hv33Prop"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_pblock_integrate.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_integrated.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_integration_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_ibp.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_masters.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_pblock_regions.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_regions.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_region_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_single_ir.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_single_ir.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_single_ir_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_double_ir.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_double_ir.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_double_ir_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_single_ir.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_regions.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/massless_soft_triangle.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/massless_soft_triangle.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/massless_soft_triangle_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_double_ir_scalar.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_double_ir_scalar.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_double_ir_scalar_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_scalar.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps_kernel.wl",
+            "numer_out/four_loop_sp_edm/bmhv/massless_soft_triangle.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_ehat_endpoint_assignment.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_endpoint_assignment.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_endpoint_assignment_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_regions.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_single_ir.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_double_ir.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_double_ir_scalar.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_integrated.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_regions.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_regions.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_region_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_single_ir.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_single_ir.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_single_ir_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_uv_residue.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_uv_residue.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_uv_residue_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/mixed_feedback_uv_kernel.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_uv_kernel.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_uv_kernel_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps_kernel.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+            "numer_out/four_loop_sp_edm/bmhv/massless_soft_triangle.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/trace_33_endpoint_assignment.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_endpoint_assignment.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_endpoint_assignment_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_regions.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_single_ir.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_uv_residue.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_integrated.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_endpoint_assignment.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_double_ir_scalar.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact.wl",
+            "numer_out/four_loop_sp_edm/bmhv/massless_soft_triangle.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_uv_kernel.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_massless_reduction.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_massless_reduction.wl"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_scalar_results.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_massless_bounds.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_massless_bounds.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_massless_bounds_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_massless_reduction.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_scalar_results.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_ward.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_mixed_source.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_mixed_source.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_mixed_source_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_subloop.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_e3_forest.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_e3_forest.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_e3_forest_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_mixed_source.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_h1_forest.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_h1_forest.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_h1_forest_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_integrated.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_inventory.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_subloop.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_phase.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_uv_bivariate.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_uv_bivariate.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_uv_bivariate_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_pblock_integrated.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_integrated.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_mixed_source.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_e3_forest.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_h1_forest.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_33_uv_skeleton.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan33_uv_skeleton.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan33_uv_skeleton_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_integrated.wl",
+            "numer_out/four_loop_sp_edm/bmhv/massless_soft_triangle.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_uv_kernel.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_phase.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_sewing_phase.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan_sewing_phase.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan_sewing_phase_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_phase.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_cutoff_covariance.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan_cutoff_covariance.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan_cutoff_covariance_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_uv_bivariate.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan33_uv_skeleton.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan_sewing_phase.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_uv_kernel.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_rg_audit.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_rg_audit.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_rg_audit_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_integrated.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_feedback_all_eps.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_subloop.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_mixed_source.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_uv_bivariate.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/evanescent_static_matching.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan_static_matching.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/evan_static_matching_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/evan13_uv_bivariate.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan33_uv_skeleton.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan_cutoff_covariance.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan_sewing_phase.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_endpoint_assignment.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_endpoint_assignment.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_rg_audit.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_finite_evan_results.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_massless_bounds.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/dipole13_soft_ward.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/dipole13_soft_ward.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/dipole13_soft_ward_checks.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/dipole13_compatibility.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/dipole13_compatibility.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/dipole13_compatibility_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/finite13/soft_conversion.wl",
+            "numer_out/three_loop_tau_edm/analytic_result.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/topology_completeness.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/topology_completeness.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/topology_completeness_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/diagram_inventory.json",
+            "numer_out/four_loop_sp_edm/bmhv/conversion_results.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_extra_grades.wl",
+            "numer_out/four_loop_sp_edm/two_photon_triangles.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/rg_eom_audit.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/rg_eom.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/rg_eom_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/conversion_results.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/rg_audit.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/rg_audit.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/rg_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/conversion_results.wl",
+            "numer_out/one_loop_tau_edm/source_results.wl",
+            "numer_out/three_loop_tau_edm/analytic_result.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/extended_rg.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/extended_rg.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/extended_rg_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/mixed_contact.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forest.wl",
+            "numer_out/four_loop_sp_edm/bmhv/mixed_forests_all_eps.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan13_mixed_source.wl",
+            "numer_out/four_loop_sp_edm/bmhv/evan_static_matching.wl"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/extended_rg_validation.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/extended_rg_validation.wl"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/extended_rg_validation_checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/extended_rg.wl"
+          ]
+        }
+      ]
+    },
+    "endpoint13": {
+      "scope": "Regenerate the selected I13 quadrature and every grid/map/cutoff/arithmetic input to its empirical convergence audit.",
+      "depends_on": [
+        "four-loop-kernels"
+      ],
+      "requires": [
+        "numer_out/four_loop_sp_edm/specialfunction/clausen_coefficients.tsv",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/soft_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/soft_reflected_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_first_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_second_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_first_reflected_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_second_reflected_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/low_first_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/low_second_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/low_first_reflected_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/low_second_reflected_kernel.jl"
+      ],
+      "steps": [
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint_transforms.wl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/transformation_checks.json"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint13.jl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/checks_53.toml"
+          ],
+          "args": [
+            "check",
+            "53"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_checks_53.toml"
+          ],
+          "args": [
+            "check",
+            "53"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_24_32_48_korobov3_0p1_28.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "53",
+            "24",
+            "32",
+            "48",
+            "korobov3",
+            "0.1",
+            "28"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_48_48_48_korobov3_0p1_28.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "53",
+            "48",
+            "48",
+            "48",
+            "korobov3",
+            "0.1",
+            "28"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_96_32_64_korobov3_0p1_28.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "53",
+            "96",
+            "32",
+            "64",
+            "korobov3",
+            "0.1",
+            "28"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_24_32_24_de_0p1_28.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "53",
+            "24",
+            "32",
+            "24",
+            "de",
+            "0.1",
+            "28"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_48_32_24_de_0p1_28.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "53",
+            "48",
+            "32",
+            "24",
+            "de",
+            "0.1",
+            "28"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_128_8_8_12_korobov3_0p1_28.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "128",
+            "8",
+            "8",
+            "12",
+            "korobov3",
+            "0.1",
+            "28"
+          ],
+          "runtime_args": [
+            "-O0",
+            "--inline=no"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_8_8_12_korobov3_0p1_28.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "53",
+            "8",
+            "8",
+            "12",
+            "korobov3",
+            "0.1",
+            "28"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_24_32_48_korobov3_0p1_32.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "53",
+            "24",
+            "32",
+            "48",
+            "korobov3",
+            "0.1",
+            "32"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/periodized13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_24_32_24_de_0p05_28.toml"
+          ],
+          "checks": [],
+          "args": [
+            "integrate",
+            "53",
+            "24",
+            "32",
+            "24",
+            "de",
+            "0.05",
+            "28"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/scan_53.toml"
+          ],
+          "checks": [],
+          "args": [
+            "scan",
+            "53"
+          ],
+          "runtime_args": [
+            "-O1"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint13.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/scan_192.toml"
+          ],
+          "checks": [],
+          "args": [
+            "scan",
+            "192"
+          ],
+          "runtime_args": [
+            "-O0",
+            "--inline=no"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint_audit.jl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/summary.toml"
+          ]
+        }
+      ]
+    },
+    "endpoint22": {
+      "scope": "Calculate the selected I22 value, the independent five-dimensional comparison, and all endpoint convergence/arithmetic checks.",
+      "depends_on": [
+        "four-loop-kernels"
+      ],
+      "requires": [
+        "numer_out/four_loop_sp_edm/specialfunction/clausen_coefficients.tsv",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/analytic_checks.json",
+        "numer_out/four_loop_sp_edm/finite22/kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/soft_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/soft_reflected_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_first_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_second_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_first_reflected_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/mapped_second_reflected_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/low_first_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/low_second_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/low_first_reflected_kernel.jl",
+        "numer_out/four_loop_sp_edm/specialfunction/kernels/low_second_reflected_kernel.jl"
+      ],
+      "steps": [
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/check.jl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/kernel_checks_192.toml"
+          ],
+          "args": [
+            "check",
+            "192"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint22_identities.wl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/algebraic_checks.json"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint22_check.jl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/kernel_checks_192.toml"
+          ],
+          "args": [
+            "check",
+            "192"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint22_precision.jl",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/precision_checks.toml"
+          ],
+          "args": [
+            "check",
+            "53"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/finite22.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/finite22/gauss_80_1.toml"
+          ],
+          "checks": [],
+          "args": [
+            "80",
+            "1",
+            "gauss"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint22.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_96_96_32_64_linear_linear_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_128_128_32_64_linear_linear_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_160_160_48_96_linear_linear_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_128_128_48_96_linear_linear_sine_sine.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_64_64_32_64_sine_linear_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_64_64_32_64_linear_sine_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_64_64_32_64_sine_sine_korobov2_korobov2.toml"
+          ],
+          "checks": [],
+          "args": [
+            "refine",
+            "53",
+            "endpoint22_refinement.toml"
+          ],
+          "path_args": [
+            "script/four_loop_sp_edm/specialfunction/endpoint22_refinement.toml"
+          ],
+          "runtime_args": [
+            "--threads=auto"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint22.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_96_96_32_64_sine_sine_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_128_128_32_64_sine_sine_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_128_128_48_96_sine_sine_korobov3_korobov3.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_128_64_32_64_sine_sine_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_64_128_32_64_sine_sine_korobov2_korobov2.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_96_96_48_96_sine_sine_sine_sine.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_64_64_32_64_korobov2_korobov2_korobov2_korobov2.toml"
+          ],
+          "checks": [],
+          "args": [
+            "refine",
+            "53",
+            "endpoint22_final.toml"
+          ],
+          "path_args": [
+            "script/four_loop_sp_edm/specialfunction/endpoint22_final.toml"
+          ],
+          "runtime_args": [
+            "--threads=auto"
+          ]
+        },
+        {
+          "engine": "python",
+          "source": "script/four_loop_sp_edm/specialfunction/endpoint22_audit.py",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/summary.json",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/checks.json"
+          ]
+        }
+      ]
+    },
+    "assembly": {
+      "scope": "Assemble the symbolic static result and the refined endpoint inputs through specialfunction/matching.jl.",
+      "depends_on": [
+        "bmhv-symbolic",
+        "endpoint13",
+        "endpoint22",
+        "three-loop"
+      ],
+      "requires": [
+        "numer_out/four_loop_sp_edm/bmhv/evan_static_matching.wl",
+        "numer_out/four_loop_sp_edm/bmhv/dipole13_compatibility.wl",
+        "numer_out/four_loop_sp_edm/bmhv/conversion_results.wl",
+        "numer_out/four_loop_sp_edm/bmhv/topology_completeness.wl",
+        "numer_out/three_loop_tau_edm/analytic_result.wl",
+        "numer_out/three_loop_tau_edm/finite_constants.json",
+        "numer_out/four_loop_sp_edm/finite13/tau_parametric.wl",
+        "numer_out/four_loop_sp_edm/finite22/kernel.wl",
+        "numer_out/four_loop_sp_edm/specialfunction/endpoint13/summary.toml",
+        "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_96_32_64_korobov3_0p1_28.toml",
+        "numer_out/four_loop_sp_edm/specialfunction/endpoint22/summary.json",
+        "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_128_128_48_96_sine_sine_korobov3_korobov3.toml"
+      ],
+      "steps": [
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/static_matching.wl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/bmhv/static_matching.wl",
+            "numer_out/four_loop_sp_edm/bmhv/static_matching_input.tsv"
+          ],
+          "checks": [
+            "numer_out/four_loop_sp_edm/bmhv/static_matching_checks.json"
+          ]
+        },
+        {
+          "engine": "julia",
+          "source": "script/four_loop_sp_edm/specialfunction/matching.jl",
+          "outputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/matching/result.toml"
+          ],
+          "checks": [],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/bmhv/static_matching_input.tsv",
+            "numer_out/four_loop_sp_edm/bmhv/evan_static_matching.wl",
+            "numer_out/four_loop_sp_edm/bmhv/dipole13_compatibility.wl",
+            "numer_out/four_loop_sp_edm/bmhv/conversion_results.wl",
+            "numer_out/four_loop_sp_edm/bmhv/topology_completeness.wl",
+            "numer_out/three_loop_tau_edm/analytic_result.wl",
+            "numer_out/three_loop_tau_edm/finite_constants.json",
+            "numer_out/four_loop_sp_edm/finite13/tau_parametric.wl",
+            "numer_out/four_loop_sp_edm/finite22/kernel.wl",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/summary.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/periodized_53_96_32_64_korobov3_0p1_28.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/summary.json",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/gauss_53_128_128_48_96_sine_sine_korobov3_korobov3.toml"
+          ]
+        },
+        {
+          "engine": "python",
+          "source": "script/four_loop_sp_edm/specialfunction/matching_audit.py",
+          "outputs": [],
+          "checks": [
+            "numer_out/four_loop_sp_edm/specialfunction/matching/checks.json"
+          ],
+          "inputs": [
+            "numer_out/four_loop_sp_edm/specialfunction/matching/result.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint13/summary.toml",
+            "numer_out/four_loop_sp_edm/specialfunction/endpoint22/summary.json"
+          ]
+        }
+      ]
+    },
+    "coefficients": {
+      "scope": "Regenerate the c2, c3, c1-leading and c1-NLO results explicitly printed in the manuscript; these are required paper results.",
+      "depends_on": [],
+      "requires": [],
+      "steps": [
+        {
+          "engine": "python",
+          "source": "script/run_coefficients.py",
+          "outputs": [
+            "numer_out/three_loop_tau_edm/e2_result.wl",
+            "numer_out/four_loop_sp_edm/evanescent_coefficients/c3_leading.wl",
+            "numer_out/four_loop_sp_edm/evanescent_coefficients/c1_leading.wl",
+            "numer_out/four_loop_sp_edm/c1_nlo/results/assembly.wl"
+          ],
+          "checks": [],
+          "args": [
+            "--stage",
+            "all",
+            "--workers",
+            "2"
+          ]
+        }
+      ]
+    }
+  },
+  "scope_notes": [
+    "The c_i coefficients are manuscript results and are included in --run all. The finite four-loop correspondence between the coefficient prescription and the source assemblies has the scope described in crosscheck/coverage.md.",
+    "The phenomenology figure and independent checks have separate entry points; see README.md."
+  ],
+  "validation_notes": [
+    "Recipe/source structural checks validate orchestration. Mathematical checks require execution of the trace, reduction, integration and assembly sources with their declared inputs."
+  ]
+}

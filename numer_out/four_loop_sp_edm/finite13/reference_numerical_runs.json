@@ -1,0 +1,33 @@
+[
+  {
+    "File": "stable_gauss_24_64.toml",
+    "Data": {
+      "estimate": 3.244125962391002,
+      "order": 24,
+      "method": "GaussLegendreFoldedSoftSubtracted",
+      "tau_split_order": 64
+    }
+  },
+  {
+    "File": "stable_halton_8192_64.toml",
+    "Data": {
+      "estimate": 3.239083816166437,
+      "method": "RandomizedHaltonFoldedSoftSubtracted",
+      "replicas": 8,
+      "points_per_replica": 8192,
+      "tau_split_order": 64,
+      "standard_error": 0.00457778168508071
+    }
+  },
+  {
+    "File": "stable_halton_8192_16.toml",
+    "Data": {
+      "estimate": 3.2195080880968012,
+      "method": "RandomizedHaltonFoldedSoftSubtracted",
+      "replicas": 8,
+      "points_per_replica": 8192,
+      "tau_split_order": 16,
+      "standard_error": 0.004538128781009919
+    }
+  }
+]

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "This repository contains source code for reproducing the results presented in arXiv:2610.28400. The associated paper metadata is provided below."
+type: software
+title: "Tau2EMatch"
+authors:
+  - family-names: Liu
+    given-names: Chia-Wei
+    orcid: "https://orcid.org/0000-0002-3969-6119"
+  - family-names: Zou
+    given-names: Zi-Yue
+    orcid: "https://orcid.org/0009-0004-4446-527X"
+abstract: "Source code for reproducing the results of Four-loop electron EDM matching and timelike tau electric dipole form factor (arXiv:2610.28400)."
+keywords:
+  - electric dipole moment
+  - tau lepton
+  - multiloop matching
+preferred-citation:
+  type: article
+  title: "Four-loop electron EDM matching and timelike tau electric dipole form factor"
+  authors:
+    - family-names: Liu
+      given-names: Chia-Wei
+      orcid: "https://orcid.org/0000-0002-3969-6119"
+    - family-names: Zou
+      given-names: Zi-Yue
+      orcid: "https://orcid.org/0009-0004-4446-527X"
+  year: 2026
+  journal: "arXiv"
+  url: "https://arxiv.org/abs/2610.28400"
+  identifiers:
+    - type: other
+      value: "arXiv:2610.28400"

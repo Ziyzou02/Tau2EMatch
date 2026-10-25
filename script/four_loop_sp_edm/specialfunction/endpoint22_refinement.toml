@@ -1,0 +1,28 @@
+# Orders are radial, angular, first triangle coordinate, second triangle coordinate.
+[[jobs]]
+orders = [96, 96, 32, 64]
+maps = ["linear", "linear", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [128, 128, 32, 64]
+maps = ["linear", "linear", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [160, 160, 48, 96]
+maps = ["linear", "linear", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [128, 128, 48, 96]
+maps = ["linear", "linear", "sine", "sine"]
+
+[[jobs]]
+orders = [64, 64, 32, 64]
+maps = ["sine", "linear", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [64, 64, 32, 64]
+maps = ["linear", "sine", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [64, 64, 32, 64]
+maps = ["sine", "sine", "korobov2", "korobov2"]

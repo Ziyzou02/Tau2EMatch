@@ -1,0 +1,20 @@
+SetDirectory[DirectoryName[$InputFileName]<>"/.."];
+{masters, rules} = Get["ibp/F3/red_reduction.m"]; rd = Dispatch[rules];
+A0 = -Gamma[-1 + ep];
+M2 = Gamma[ep] Gamma[1 - ep]^2 Gamma[-2 + 3 ep] Gamma[-1 + 2 ep]^2/(Gamma[2 - ep] Gamma[-2 + 4 ep]);
+mval = {j[F3, 1, 1, 1, 0, 0, 0] -> A0^3, j[F3, 0, 1, 1, 1, 0, 1] -> M2, j[F3, 1, 0, 1, 1, 1, 0] -> M2, j[F3, 1, 1, 0, 0, 1, 1] -> M2};
+zr = {PolyGamma[2, 1] -> -2 Zeta[3], PolyGamma[2, 2] -> 2 - 2 Zeta[3], PolyGamma[4, 1] -> -24 Zeta[5], PolyGamma[4, 2] -> 24 - 24 Zeta[5], PolyGamma[3,1]->Pi^4/15, PolyGamma[3,2]->Pi^4/15-6};
+res = {};
+Do[
+ data = Get["results/transfer3_case_" <> cs <> ".m"];
+ amp[pj_] := Total[Cases[data, {pj, idx_, c_} :> c j[F3, Sequence @@ idx]]];
+ pr = Association[# -> Collect[amp[#] /. rd, masters, Together] & /@ {"a1", "a2", "t1", "t2", "t3", "t4"}];
+ b1 = -(1/288) (5 pr["t1"] - pr["t2"] - pr["t3"]); b2 = -(1/288) (-pr["t1"] + 5 pr["t2"] - pr["t3"]);
+ b3 = -(1/288) (-pr["t1"] - pr["t2"] + 5 pr["t3"]); b4 = -pr["t4"]/96;
+ Tc = Collect[(I/64) (pr["a1"] - I b2), masters, Together];
+ ser[x_] := Collect[Simplify[Normal[Series[(x /. mval /. d -> 4 - 2 ep) Exp[3 EulerGamma ep], {ep, 0, 2}]] /. zr], ep, Simplify];
+ Print["case ", cs, ": T = ", ser[Tc]];
+ Print["case ", cs, ": a2 = ", ser[pr["a2"]], "  b3 = ", ser[b3], "  b1+b2 = ", ser[b1 + b2], "  b4 = ", ser[b4]];
+ AppendTo[res, cs -> {Tc, ser[Tc]}];
+, {cs, {"i", "ii"}}];
+Put[{masters, res}, "results/transfer3_cases.m"];

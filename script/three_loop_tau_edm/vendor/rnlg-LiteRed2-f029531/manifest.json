@@ -1,0 +1,21 @@
+{
+  "Repository": "https://github.com/rnlg/LiteRed2",
+  "Commit": "f02953115f0433d80318a92f3bc0b56a9bf51ce9",
+  "Dependencies": [
+    {
+      "Path": "Source/LiteRed2026.m"
+    },
+    {
+      "Path": "Source/RNL/LinearFunctions.m"
+    },
+    {
+      "Path": "Source/RNL/Numbers.m"
+    },
+    {
+      "Path": "Source/RNL/Types.m"
+    },
+    {
+      "Path": "Source/RNL/Vectors.m"
+    }
+  ]
+}

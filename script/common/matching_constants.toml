@@ -1,0 +1,7 @@
+# Fixed numerical inputs for the phenomenology entries.
+# These values do not rerun or replace the four-loop calculation.
+BSP = "6.10422585897830916272170781801334998191244735821416761985905037361743648302959"
+BSP_absolute_error = "0.000021"
+reported_BSP = "6.104226"
+zeta3 = "1.202056903159594285399738161511449990764986292340498881792271555341838205786313"
+A3_coefficients = ["-71", "24", "19", "4", "0", "1"]

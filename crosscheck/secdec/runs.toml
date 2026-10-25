@@ -1,0 +1,41 @@
+# Sector-decomposition integration settings.
+# All paths are relative to secdec/; generation is followed by make -C NAME disteval.
+# No fixed random seed is specified; repeated runs need not use identical random samples.
+# points is the initial integration sampling setting.
+format_version = 1
+pysecdec_version = "1.6.5.post1"
+
+[[runs]]
+name = "CAL"
+generator = "gen_cal.py"
+args = []
+epsrel = 1e-10
+points = 100000
+
+[[runs]]
+name = "J19"
+generator = "gen_J19.py"
+args = ["0"]
+epsrel = 1e-7
+points = 100000
+
+[[runs]]
+name = "J19it"
+generator = "gen_f4a_dm.py"
+args = ["J19it", "0", "1,1,1,1,1,0,1,1", "iterative"]
+epsrel = 1e-8
+points = 100000
+
+[[runs]]
+name = "KITEd3"
+generator = "gen_f4a.py"
+args = ["KITEd3", "0", "1,1,2,1,1,0,1,1"]
+epsrel = 1e-8
+points = 100000
+
+[[runs]]
+name = "TOP"
+generator = "gen_f4a.py"
+args = ["TOP", "0", "1,1,1,1,1,1,1,1"]
+epsrel = 1e-8
+points = 100000

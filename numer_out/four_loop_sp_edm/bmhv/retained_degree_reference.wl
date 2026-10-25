@@ -1,0 +1,86 @@
+<|"Scope" -> "Fixed fifteen-region degree input for optional exact comparison.",
+ "UVRecords" -> {<|"ID" -> "TauOnlyHard", 
+    "HardBasis" -> {{1, 0, 0}}, "Soft" -> {"k1", "k2", "h=k1+k2"}, 
+    "HardIntegrationDimensions" -> 4, "ScalarDegrees" -> 
+     <|"Mass" -> {7, 12, -5}, "Momentum" -> {7, 12, -5}|>, 
+    "SuperficialDegreeMass" -> -1, "SuperficialDegreeMomentum" -> -1|>, 
+   <|"ID" -> "BackToBackPhotonsTauEllSoft", "HardBasis" -> {{0, 1, -1}}, 
+    "Soft" -> {"ell", "h"}, "HardIntegrationDimensions" -> 4, 
+    "ScalarDegrees" -> <|"Mass" -> {6, 12, -6}, "Momentum" -> {10, 16, -6}|>, 
+    "SuperficialDegreeMass" -> -2, "SuperficialDegreeMomentum" -> -2|>, 
+   <|"ID" -> "BackToBackPhotonsTauEllPlusK1Soft", 
+    "HardBasis" -> {{-1, 1, -1}}, "Soft" -> {"ell+k1", "h"}, 
+    "HardIntegrationDimensions" -> 4, "ScalarDegrees" -> 
+     <|"Mass" -> {9, 16, -7}, "Momentum" -> {13, 20, -7}|>, 
+    "SuperficialDegreeMass" -> -3, "SuperficialDegreeMomentum" -> -3|>, 
+   <|"ID" -> "BackToBackPhotonsGenericTauRouting", 
+    "HardBasis" -> {{route, 1, -1}}, "Soft" -> {"h"}, 
+    "GenericConditions" -> "route !=0,-1", "HardIntegrationDimensions" -> 4, 
+    "ScalarDegrees" -> <|"Mass" -> {10, 20, -10}, 
+      "Momentum" -> {14, 24, -10}|>, "SuperficialDegreeMass" -> -6, 
+    "SuperficialDegreeMomentum" -> -6|>, 
+   <|"ID" -> "TauAndBackToBackPhotonsIndependentHard", 
+    "HardBasis" -> {{1, 0, 0}, {0, 1, -1}}, "Soft" -> {"h"}, 
+    "HardIntegrationDimensions" -> 8, "ScalarDegrees" -> 
+     <|"Mass" -> {10, 20, -10}, "Momentum" -> {14, 24, -10}|>, 
+    "SuperficialDegreeMass" -> -2, "SuperficialDegreeMomentum" -> -2|>},
+ "HHardUVRecords" -> {<|"HardBasis" -> {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, 
+    "SoftDenominatorMomenta" -> {}, "HardIntegrationDimensions" -> 12, 
+    "ScalarDegrees" -> <|"Mass" -> {10, 22, -12}, 
+      "Momentum" -> {16, 28, -12}|>, "SuperficialDegreeMass" -> 0, 
+    "SuperficialDegreeMomentum" -> 0, "MassiveMinusMasslessDegreeMass" -> -2, 
+    "MassiveMinusMasslessDegreeMomentum" -> -2|>, 
+   <|"HardBasis" -> {{1, 0, 0}, {0, 0, 1}}, "SoftDenominatorMomenta" -> 
+     {"k1"}, "HardIntegrationDimensions" -> 8, "ScalarDegrees" -> 
+     <|"Mass" -> {10, 18, -8}, "Momentum" -> {14, 22, -8}|>, 
+    "SuperficialDegreeMass" -> 0, "SuperficialDegreeMomentum" -> 0, 
+    "MassiveMinusMasslessDegreeMass" -> -2, 
+    "MassiveMinusMasslessDegreeMomentum" -> -2|>, 
+   <|"HardBasis" -> {{1, 0, 0}, {0, 1, 0}}, "SoftDenominatorMomenta" -> 
+     {"k2"}, "HardIntegrationDimensions" -> 8, "ScalarDegrees" -> 
+     <|"Mass" -> {10, 18, -8}, "Momentum" -> {14, 22, -8}|>, 
+    "SuperficialDegreeMass" -> 0, "SuperficialDegreeMomentum" -> 0, 
+    "MassiveMinusMasslessDegreeMass" -> -2, 
+    "MassiveMinusMasslessDegreeMomentum" -> -2|>, 
+   <|"HardBasis" -> {{0, 1, 0}, {0, 0, 1}}, "SoftDenominatorMomenta" -> 
+     {"ell"}, "HardIntegrationDimensions" -> 8, "ScalarDegrees" -> 
+     <|"Mass" -> {9, 18, -9}, "Momentum" -> {15, 24, -9}|>, 
+    "SuperficialDegreeMass" -> -1, "SuperficialDegreeMomentum" -> -1, 
+    "MassiveMinusMasslessDegreeMass" -> -3, 
+    "MassiveMinusMasslessDegreeMomentum" -> -3|>, 
+   <|"HardBasis" -> {{1, -1, 0}, {0, 0, 1}}, "SoftDenominatorMomenta" -> 
+     {"ell+k1"}, "HardIntegrationDimensions" -> 8, 
+    "ScalarDegrees" -> <|"Mass" -> {9, 18, -9}, "Momentum" -> {15, 24, -9}|>, 
+    "SuperficialDegreeMass" -> -1, "SuperficialDegreeMomentum" -> -1, 
+    "MassiveMinusMasslessDegreeMass" -> -3, 
+    "MassiveMinusMasslessDegreeMomentum" -> -3|>, 
+   <|"HardBasis" -> {{1, 0, -1}, {0, 1, -1}}, "SoftDenominatorMomenta" -> 
+     {"ell+h"}, "HardIntegrationDimensions" -> 8, 
+    "ScalarDegrees" -> <|"Mass" -> {9, 18, -9}, "Momentum" -> {15, 24, -9}|>, 
+    "SuperficialDegreeMass" -> -1, "SuperficialDegreeMomentum" -> -1, 
+    "MassiveMinusMasslessDegreeMass" -> -3, 
+    "MassiveMinusMasslessDegreeMomentum" -> -3|>, 
+   <|"HardBasis" -> {{0, 0, 1}}, "SoftDenominatorMomenta" -> 
+     {"k1", "ell", "ell+k1"}, "HardIntegrationDimensions" -> 4, 
+    "ScalarDegrees" -> <|"Mass" -> {6, 10, -4}, "Momentum" -> {10, 14, -4}|>, 
+    "SuperficialDegreeMass" -> 0, "SuperficialDegreeMomentum" -> 0, 
+    "MassiveMinusMasslessDegreeMass" -> -2, 
+    "MassiveMinusMasslessDegreeMomentum" -> -2|>, 
+   <|"HardBasis" -> {{1, 0, -1}}, "SoftDenominatorMomenta" -> 
+     {"k1", "ell+h"}, "HardIntegrationDimensions" -> 4, 
+    "ScalarDegrees" -> <|"Mass" -> {9, 14, -5}, "Momentum" -> {13, 18, -5}|>, 
+    "SuperficialDegreeMass" -> -1, "SuperficialDegreeMomentum" -> -1, 
+    "MassiveMinusMasslessDegreeMass" -> -3, 
+    "MassiveMinusMasslessDegreeMomentum" -> -3|>, 
+   <|"HardBasis" -> {{0, 1, 0}}, "SoftDenominatorMomenta" -> {"k2", "ell"}, 
+    "HardIntegrationDimensions" -> 4, "ScalarDegrees" -> 
+     <|"Mass" -> {9, 14, -5}, "Momentum" -> {13, 18, -5}|>, 
+    "SuperficialDegreeMass" -> -1, "SuperficialDegreeMomentum" -> -1, 
+    "MassiveMinusMasslessDegreeMass" -> -3, 
+    "MassiveMinusMasslessDegreeMomentum" -> -3|>, 
+   <|"HardBasis" -> {{1, -1, 0}}, "SoftDenominatorMomenta" -> 
+     {"k2", "ell+k1", "ell+h"}, "HardIntegrationDimensions" -> 4, 
+    "ScalarDegrees" -> <|"Mass" -> {6, 10, -4}, "Momentum" -> {10, 14, -4}|>, 
+    "SuperficialDegreeMass" -> 0, "SuperficialDegreeMomentum" -> 0, 
+    "MassiveMinusMasslessDegreeMass" -> -2, 
+    "MassiveMinusMasslessDegreeMomentum" -> -2|>}|>

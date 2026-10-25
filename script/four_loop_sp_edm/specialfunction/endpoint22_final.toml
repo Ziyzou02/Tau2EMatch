@@ -1,0 +1,27 @@
+[[jobs]]
+orders = [96, 96, 32, 64]
+maps = ["sine", "sine", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [128, 128, 32, 64]
+maps = ["sine", "sine", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [128, 128, 48, 96]
+maps = ["sine", "sine", "korobov3", "korobov3"]
+
+[[jobs]]
+orders = [128, 64, 32, 64]
+maps = ["sine", "sine", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [64, 128, 32, 64]
+maps = ["sine", "sine", "korobov2", "korobov2"]
+
+[[jobs]]
+orders = [96, 96, 48, 96]
+maps = ["sine", "sine", "sine", "sine"]
+
+[[jobs]]
+orders = [64, 64, 32, 64]
+maps = ["korobov2", "korobov2", "korobov2", "korobov2"]

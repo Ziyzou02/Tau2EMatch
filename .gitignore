@@ -1,0 +1,40 @@
+# Local release artifacts
+/release/
+
+# Local runtimes and caches
+/tmp/
+/.local-qa/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+*.log
+
+# External dependency installation
+/script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/
+
+# Generated calculation outputs; keep distributed reference inputs
+/numer_out/**
+!/numer_out/**/
+!/numer_out/README.md
+!/numer_out/four_loop_sp_edm/bmhv/retained_standard_pblock/trace_33_pblock_projected.wl
+!/numer_out/four_loop_sp_edm/bmhv/retained_degree_reference.wl
+!/numer_out/four_loop_sp_edm/finite13/reference_numerical_runs.json
+!/numer_out/four_loop_sp_edm/finite13/stable_gauss_24_64.toml
+!/numer_out/tau_pair_phenomenology/linear_axes/checks.json
+
+/crosscheck/**/results/
+/crosscheck/**/cache/
+/crosscheck/**/logs/
+/crosscheck/**/ibp/
+/crosscheck/secdec/CAL/
+/crosscheck/secdec/J19/
+/crosscheck/secdec/J19it/
+/crosscheck/secdec/KITEd3/
+/crosscheck/secdec/TOP/
+/crosscheck/secdec/*_result.json
+/figs/**/*.pdf
+/figs/**/*.png
+/figs/*.pdf
+/figs/*.png

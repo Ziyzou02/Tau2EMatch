@@ -1,0 +1,5 @@
+# Fixed native-I13 comparison input used by static_matching_numeric.jl.
+estimate = 3.244125962391002
+method = "GaussLegendreFoldedSoftSubtracted"
+order = 24
+tau_split_order = 64

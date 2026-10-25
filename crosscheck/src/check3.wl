@@ -1,0 +1,15 @@
+SetDirectory[DirectoryName[$InputFileName]<>"/.."];
+{masters, Tcoef, Wcoef, pr, Tser, Wser} = Get["results/transfer3_combined.m"];
+A0 = -Gamma[-1 + ep];
+M2 = Gamma[ep] Gamma[1 - ep]^2 Gamma[-2 + 3 ep] Gamma[-1 + 2 ep]^2/(Gamma[2 - ep] Gamma[-2 + 4 ep]);
+mval = {j[F3, 1, 1, 1, 0, 0, 0] -> A0^3, j[F3, 0, 1, 1, 1, 0, 1] -> M2, j[F3, 1, 0, 1, 1, 1, 0] -> M2, j[F3, 1, 1, 0, 0, 1, 1] -> M2};
+ser[x_] := Simplify[Normal[Series[(x /. mval /. d -> 4 - 2 ep) Exp[3 EulerGamma ep], {ep, 0, 0}]] /. {PolyGamma[2, 1] -> -2 Zeta[3], PolyGamma[2, 2] -> 2 - 2 Zeta[3]}];
+b1 = -(1/288) (5 pr["t1"] - pr["t2"] - pr["t3"]);
+b2 = -(1/288) (-pr["t1"] + 5 pr["t2"] - pr["t3"]);
+b3 = -(1/288) (-pr["t1"] - pr["t2"] + 5 pr["t3"]);
+b4 = -pr["t4"]/96;
+Print["a1 = ", ser[pr["a1"]]];
+Print["a2 = ", ser[pr["a2"]]];
+Print["b1 = ", ser[b1]]; Print["b2 = ", ser[b2]]; Print["b3 = ", ser[b3]]; Print["b4 = ", ser[b4]];
+Print["b1+b2 = ", ser[b1 + b2]];
+Print["T/6 (eps^0) = ", Simplify[ser[Tcoef]/6]];
