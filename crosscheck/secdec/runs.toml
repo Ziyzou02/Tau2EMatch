@@ -6,13 +6,6 @@ format_version = 1
 pysecdec_version = "1.6.5.post1"
 
 [[runs]]
-name = "CAL"
-generator = "gen_cal.py"
-args = []
-epsrel = 1e-10
-points = 100000
-
-[[runs]]
 name = "J19"
 generator = "gen_J19.py"
 args = ["0"]

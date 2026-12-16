@@ -28,7 +28,6 @@ for qs in ("0.001", "0.1", "0.249", "0.25", "0.251", "0.333", "1", "10", "1000")
     q = parse(FT, qs)
     h = one(FT) / 40
     expected = collect(moments3(q))
-    direct = [source_integral(u->Previous.radial13(u * (1 - u) / q)[j] / q^(j - 1), h) for j in 1:3]
     # first moment carries no Q power; tuple positions 2/3 carry Q^-1/Q^-2.
     direct = [source_integral(u->Previous.radial13(u * (1 - u) / q)[j] / q^(j - 1), h) for j in 1:3]
     err = maximum(abs.(expected .- direct) ./ max.(one(FT), abs.(expected)))

@@ -22,16 +22,16 @@ From the Tau2EMatch root:
 
 ```text
 python -B script/reproduce.py --run three-loop
-python -B script/run_coefficients.py --stage c2 --workers 2
+python -B script/reproduce.py --run projections
 ```
 
-The first command calculates the ordinary local-dipole transfer. The second calculates E2 using the shared diagram engine in [crosscheck/src/e2_three.py](../../crosscheck/src/e2_three.py), scalar F3 targets and exact Gamma-function master integrals.
+The first command calculates the ordinary local-dipole transfer. The second runs the E2 and E3 projections. E2 uses the shared [diagram engine](../../crosscheck/src/e2_three.py), scalar F3 targets and exact Gamma-function master integrals.
 
 ## Inputs and outputs
 
-Outputs belong to `numer_out/three_loop_tau_edm/`. The E2 entry also supports the corresponding directory under `BMHV_OUTPUT_ROOT`.
+Outputs belong to `numer_out/three_loop_tau_edm/`.
 
-The E2 calculation writes `e2_result.wl`, `e2_result.json` and `e2_status.json`, including the Laurent series and Boolean checks. Its finite physical projection is zero at this order, consistent with `c2=0`; the series includes positive epsilon powers through epsilon squared for source forests. The local counterterm inventory describes this leading-static projection.
+The E2 calculation writes `e2_result.wl`, `e2_result.json` and `e2_status.json`, including the Laurent series and Boolean checks. Its finite physical projection is zero at this order; the series includes positive epsilon powers through epsilon squared for source forests. The local counterterm inventory describes this leading-static projection.
 
 ## Dependencies
 
@@ -49,8 +49,8 @@ X(\epsilon)=\epsilon\frac{13+60\zeta(3)}{288}
 +\epsilon^2\frac{69-2\pi^4+212\zeta(3)}{192}+O(\epsilon^3).
 \]
 
-Here m and M are the electron and tau pole masses. E2 and the physical electron-dipole operator have canonical dimension five; c2 is dimensionless and is specified as zero. The calculation verifies the finite zero at three loops and leading static power, rather than an all-order condition or a full off-shell response matrix.
+Here m and M are the electron and tau pole masses. E2 and the physical electron-dipole operator have canonical dimension five. The finite projection vanishes at three loops and leading static power.
 
-The source mixes into E2 at one loop. Its pole multiplies the positive-epsilon terms above to contribute to finite four-loop matching even when c2 is zero. `e2.wl` checks the lower-photon projections and local counterterm classification, exports `CountertermInventory`, and sets `FullOffshellMixingMatrixComputed` to `False`.
+The source mixes into E2 at one loop. Its pole multiplies the positive-epsilon terms above to contribute to finite four-loop matching even when the finite E2 projection vanishes. `e2.wl` checks the lower-photon projections and local counterterm classification, exports `CountertermInventory`, and sets `FullOffshellMixingMatrixComputed` to `False`.
 
-The coefficient entry is `python -B script/run_coefficients.py --stage c2` from the Tau2EMatch root. The FIRE check is `python -B crosscheck/run.py --stage e2 --execute`; it generates `crosscheck/results/E2_all.m`, `crosscheck/ibp/F3/e2_reduction.m` and the printed Laurent series. The production and check paths share the diagram engine and use separate reduction interfaces, as described in [coverage.md](../../crosscheck/coverage.md).
+The FIRE check is `python -B crosscheck/run.py --stage e2 --execute`. Production and cross-check paths share the diagram engine and use separate reduction interfaces, as described in [coverage](../../crosscheck/coverage.md).

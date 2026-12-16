@@ -3,7 +3,7 @@
 No computation is performed by --plan or --check. Paths in the recipe are local
 project paths. Each source runs in a fresh process; mathematical code stays in
 its existing file. See crosscheck/coverage.md for the distinction between
-required coefficient results and optional scheme-consistency studies.
+the production matching and independent projection checks.
 """
 from __future__ import annotations
 
@@ -180,7 +180,7 @@ def run_stage(name, stage):
         before = {value: local_path(value).stat().st_mtime_ns if local_path(value).exists() else None for value in outputs}
         env = dict(os.environ)
         # Prevent inherited mode selectors from changing the declared recipe.
-        for key in ("BMHV_EVAN13_STAGE", "BMHV_EHAT_STAGE", "BMHV_PBLOCK_STAGE", "BMHV_PBLOCK_IBP_STAGE", "BMHV_PBLOCK_IBP_INPUT", "BMHV_RG_INPUT_SCOPE", "BMHV_PBLOCK_AUDIT_SCOPE", "ONE_LOOP_RG_ONLY", "FOURLOOP_PREPARE_ONLY", "FOURLOOP_FAMILY"):
+        for key in ("BMHV_EHAT_STAGE", "BMHV_PBLOCK_STAGE", "BMHV_PBLOCK_IBP_STAGE", "BMHV_RG_INPUT_SCOPE", "ONE_LOOP_RG_ONLY", "FOURLOOP_PREPARE_ONLY", "FOURLOOP_FAMILY"):
             env.pop(key, None)
         env.update({str(k): str(v) for k, v in step.get("env", {}).items()})
         env["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -241,7 +241,7 @@ def main():
         return 2
     alternate = os.environ.get("BMHV_OUTPUT_ROOT")
     if alternate and Path(alternate).resolve() != ROOT / "numer_out":
-        raise ValueError("This mixed WL/Julia pipeline uses numer_out/; unset an external BMHV_OUTPUT_ROOT. The coefficient runner supports its own output override separately.")
+        raise ValueError("This mixed WL/Julia pipeline uses numer_out/; unset an external BMHV_OUTPUT_ROOT.")
     for name in order:
         run_stage(name, recipe["stages"][name])
     print("Selected recipe finished. The completed stages and their scopes are recorded above.")

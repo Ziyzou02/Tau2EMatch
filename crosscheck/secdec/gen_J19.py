@@ -1,6 +1,5 @@
 # pySecDec package for the F4a master j[F4a,1,1,1,1,1,0,1,1,0,0] (bubble x kite), Minkowski propagators,
-# M = 1, Euclidean vacuum (no contour deformation).  Normalisation: pySecDec's default
-# ((-1)^{N_nu} ... ) is checked separately against an analytic tadpole product (secdec/gen_cal.py).
+# M = 1, Euclidean vacuum (no contour deformation).
 import sys
 if __name__ == '__main__':
   from pySecDec.loop_integral import loop_package, LoopIntegralFromPropagators

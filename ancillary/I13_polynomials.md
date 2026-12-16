@@ -10,6 +10,6 @@ For `soft_polynomials13`, the ordered variables are `(a,c)`, and `h0` through `h
 
 ## Source correspondence
 
-The mathematical producers are [finite13_tau_parametric.wl](../script/four_loop_sp_edm/finite13_tau_parametric.wl), [finite13_native_soft_check.wl](../script/four_loop_sp_edm/finite13_native_soft_check.wl), [finite13_export.wl](../script/four_loop_sp_edm/finite13_export.wl) and [finite13_derive.wl](../script/four_loop_sp_edm/finite13_derive.wl). A generator for this exact JSON serialization is not included.
+The mathematical producers are [finite13_tau_parametric.wl](../script/four_loop_sp_edm/finite13_tau_parametric.wl), [finite13_native_soft_check.wl](../script/four_loop_sp_edm/finite13_native_soft_check.wl), [finite13_codegen.wl](../script/four_loop_sp_edm/finite13_codegen.wl) and [finite13_derive.wl](../script/four_loop_sp_edm/finite13_derive.wl). A generator for this exact JSON serialization is not included.
 
 The JSON's `provenance` fields record expression-level correspondence with the polynomial helpers from which the tables originate. `exact_rational_values_checked` records 21 transcription comparisons. These metadata describe the table's provenance and limited validation scope; they are not an executable check of the physical traces, four-loop matching or numerical quadratures.

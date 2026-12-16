@@ -14,6 +14,7 @@ import os
 from pathlib import Path, PureWindowsPath
 import sys
 import tempfile
+import tomllib
 
 HERE = Path(__file__).resolve().parent
 OUTPUTS = frozenset({"groups-data.js", "sources-data.js"})
@@ -93,19 +94,16 @@ def build_from_inventory(inventory, root):
         d["role"] = "CT2"
         d["result"] = "crosscheck/results/ct2red/%s.json" % ct2_name(x["configuration"])
         d["command"] = "python -B src/ct2red.py results/ct2_configs.pkl"
-    STAGE = {"transfer3": "three-loop", "e2": "e2"}
+    STAGE = {"transfer3": "three-loop", "e2": "e2", "e1-three": "e1"}
     for d in diag.values():
         if d["set"] == "tau-one-loop":
             d["command"] = "wolframscript -file script/one_loop_tau_edm/diagram_inventory.wl"
             d["commandCwd"] = "."
-        elif d["set"] in {"c3-projection", "e3-31", "e3-33"}:
-            d["command"] = "python -B script/run_coefficients.py --stage c3"
+        elif d["set"] == "e3-projection":
+            d["command"] = "python -B script/four_loop_sp_edm/bmhv/e3_projection.py --workers 2"
             d["commandCwd"] = "."
-        elif d["set"] == "self-energy":
-            d["command"] = "python -B src/test_se.py"
-            d["commandCwd"] = "crosscheck/c1_g0_4"
         elif not d["command"]:
-            d["command"] = "python -B run.py --stage %s --execute" % STAGE.get(d["set"], "c1")
+            d["command"] = "python -B run.py --stage %s --execute" % STAGE[d["set"]]
         d["sourceExists"] = exists(d["source"])
         d["resultExists"] = exists(d["result"])
 
@@ -177,17 +175,33 @@ def build_from_inventory(inventory, root):
                        chk("after CT2: remaining poles are local") if ct2 else chk("only local poles left without CT2"),
                        chk("members' result files exist and were produced by the listed commands")]})
 
-    BSP = mpf("6.10422585897830916272170781801334998191244735821416761985905037361743648302959")
-    I13 = mpf("3.244125962391002")
+    constants = "script/common/matching_constants.toml"
+    with (root / constants).open("rb") as stream:
+        presentation = tomllib.load(stream)
+    reported = presentation["reported_BSP"] + " ± " + presentation["BSP_absolute_error"]
+    output = "numer_out/four_loop_sp_edm/specialfunction/matching/result.toml"
+    matching = {}
+    if (root / output).is_file():
+        with (root / output).open("rb") as stream:
+            matching = tomllib.load(stream)
+
+    def integral(sector):
+        name = "integral" + sector
+        label = "I" + sector + " (production)"
+        if name not in matching:
+            return val(label, "—", "expected", "script/four_loop_sp_edm/specialfunction/matching.jl",
+                       "Run the assembly stage and refresh the review index.")
+        return val(label, matching[name], "derived", output, "Local endpoint integral. Convergence allowance ± "
+                   + str(matching[name + "_convergence_error"]))
+
     CONST = mpf(-19775) / 41472 + pi ** 4 / 960 - mpf(11) / 96 * z3
-    I22 = BSP - I13 - CONST
     BEV = mpf(-6815) / 41472 + pi ** 4 / 960 - z3 / 24
 
     tree = {
         "id": "root", "title": "B_SP — four-loop electron EDM from C_SP", "level": "total", "members": [],
         "cancels": "B_SP = I13 + I22 − 19775/41472 + π⁴/960 − (11/96) ζ(3)  (see script/four_loop_sp_edm/bmhv/static_matching.wl). The overall electron-dipole "
                    "pole is removed by the electron-EDM counterterm; the finite evanescent subtraction fixes the scheme.",
-        "values": [val("B_SP (production)", "6.104226 ± 0.000021", "packaged", "script/common/matching_constants.toml",
+        "values": [val("B_SP (production)", reported, "packaged", constants,
                        "± is a numerical convergence allowance, not a confidence interval."),
                    val("B_SP (independent MS0 assembly)", "—", "expected", "crosscheck/src/combine4.wl",
                        "results/combine4_symbolic.m is not in the package. MS0 is not the production prescription.")],
@@ -201,9 +215,7 @@ def build_from_inventory(inventory, root):
              "cancels": "36 bare graphs + 36 CT1 graphs + 16 CT2 graphs (combine4 groups 13bare, 13ct, CT2_13). "
                         "After all subtractions only a local overall pole remains. Not gauge invariant on its own: the cross-check uses "
                         "Feynman gauge, and photon attachments on the single-trace τ loop move graphs between 1+3, 2+2 and 0+4.",
-             "values": [val("I13 (production)", f(I13, 9), "packaged",
-                            "numer_out/four_loop_sp_edm/finite13/stable_gauss_24_64.toml",
-                            "Gauss–Legendre, order 24 / τ-split 64; read by static_matching_numeric.jl."),
+             "values": [integral("13"),
                         val("13bare + 13ct + CT2_13 (MS0)", "—", "expected", "crosscheck/src/combine4.wl",
                             "Not the production I13: the finite conversions differ (coverage.md).")],
              "checks": [chk("sector poles are local (log μ independent)", "combine4.wl prints this"),
@@ -213,8 +225,7 @@ def build_from_inventory(inventory, root):
             {"id": "s22", "title": "2+2 sector · single and double traces", "level": "sector", "members": [],
              "cancels": "24 single-trace + 24 double-trace graphs + 4 CT2 graphs (combine4 groups 22ST, 22DT, CT2_22). "
                         "Feynman-gauge piece: the gauge-invariant sets are all single-trace graphs together and each double-trace loop separately.",
-             "values": [val("I22 (inferred reference)", f(I22, 7), "derived", "script/four_loop_sp_edm/bmhv/static_matching.wl",
-                            "Inferred from the displayed B_SP relation and I13 reference above, not an independently evaluated I22 result. Generated production integrals are not bundled."),
+             "values": [integral("22"),
                         val("22ST + 22DT + CT2_22 (MS0)", "—", "expected", "crosscheck/src/combine4.wl",
                             "Not the production I22.")],
              "checks": [chk("sector poles are local (log μ independent)", "combine4.wl prints this"),
@@ -257,19 +268,14 @@ def build_from_inventory(inventory, root):
     sup_node("e2", "E2 internal-dipole projection", ["e2"], "Three-loop E2 insertion at leading static power.",
              [val("finite part", "0", "analytic", "crosscheck/coverage.md")],
              [chk("finite part zero"), chk("positive-ε coefficients match e2_result.wl")])
-    sup_node("c1", "Auxiliary bare-coordinate coefficients c1, c3",
-             ["e1-three", "e1_tta-classA-1L", "e1_tta-classA-2L", "e1_tta-classB-1L", "e1_tta-classB-2L",
-              "e1_ttee-diagrams-1L", "e1_ttee-diagrams-2L", "oed_two-classX-1L", "oed_two-classX-2L", "oed_two-classW-1L",
-              "oed_two-classW-2L", "e3-31", "e3-33", "c3-projection", "self-energy"],
-             "Electron-dipole zero conditions fix auxiliary bare-coordinate coefficients c_i. These are distinct from the manuscript finite-subtraction coefficients b_i. Their projection and mixing ingredients alone do not establish the complete finite conversion of the four-loop source amplitude (crosscheck/coverage.md).",
-             [val("c1_2 (c1 at NLO) = (66960 ζ(3) + 3836)/8835", f((66960 * z3 + 3836) / 8835, 7), "analytic", "crosscheck/coverage.md"),
-              val("k11", "19/54", "analytic", "crosscheck/coverage.md"),
-              val("K", "8/3", "analytic", "crosscheck/coverage.md"),
-              val("r1 = 23/9 + 48 ζ(3)", f(mpf(23) / 9 + 48 * z3, 7), "analytic", "crosscheck/coverage.md"),
-              val("u1", "−12/155", "analytic", "crosscheck/coverage.md"),
-              val("E33 finite projection", "0", "analytic", "crosscheck/coverage.md")],
-             [chk("gauge check: pole coefficients equal at FL2_XI = 0 and 1", "run.py --stage c1-gauge"),
-              chk("scheme inputs (u3 = 0, further admixtures = 0) are stated, not derived", "coverage.md")])
+    sup_node("e1", "E1 three-loop static projection", ["e1-three"],
+             "Electron-current diagrams and their one-loop counterterm.",
+             [val("r1 = 23/9 + 48 ζ(3)", f(mpf(23) / 9 + 48 * z3, 7), "analytic", "crosscheck/coverage.md")],
+             [chk("finite term agrees with the E1 RG audit", "crosscheck/src/eval_r1.wl")])
+    sup_node("e3", "E3 two-loop static projection", ["e3-projection"],
+             "One- and three-hatted sectors of the static electron dipole.",
+             [val("E33 finite projection", "0", "analytic", "crosscheck/coverage.md")],
+             [chk("pole and Ward projections vanish", "script/four_loop_sp_edm/bmhv/e3_projection.wl")])
     sup_node("t1", "One-loop timelike τ current", ["tau-one-loop"], "Source of F3(s) for e⁺e⁻ → τ⁺τ⁻.",
              [], [chk("27 inventory terms complete")])
     tree_inputs = {"id": "inputs", "title": "Lower-loop inputs", "level": "inputs", "members": [], "cancels":

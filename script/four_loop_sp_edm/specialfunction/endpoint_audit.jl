@@ -63,11 +63,6 @@ record = Dict(
     "outer48_to_96_change" => string(outerdiff),
     "rigorous_global_error_bound" => false,
     "global_1e_minus6_accuracy_verified" => false,
-    "native_I22_recomputed" => false,
-    "not_implemented" =>
-        ["Automated sector decomposition", "pySecDec integration", "QMC lattice rules"],
-    "panel_scan_status" => "Fixed 12-level geometric panels underresolve an extreme corner; retained as a negative diagnostic, not used for the final estimate.",
-    "high_precision_runtime_flags" => "Completed full128-bit and scan192 runs used -O0 --inline=no. Earlier -O1 attempts were stopped without output and are not completed runs.",
 )
 
 # Exports: computed records

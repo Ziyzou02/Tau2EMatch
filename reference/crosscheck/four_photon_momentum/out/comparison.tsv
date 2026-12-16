@@ -1,0 +1,10 @@
+quantity	direct_momentum_result	difference_from_proper_time
+PanelAAllEpsilon	-1/96*(dR*E^(eps*(EulerGamma + Lmu))*eOS^3*eps*(1 + eps)*Gamma[eps])/(M^3*Pi^2)	0
+DeltaDMSbar	(CSP*eOS*M)/(8*eps*Pi^2)	0
+PanelBAllEpsilon	-1/768*(CSP*E^(eps*(EulerGamma + Lmu))*eOS^4*(1 + eps)*Gamma[eps])/(M^2*Pi^4)	0
+PanelCAllEpsilon	(CSP*E^(2*eps*(EulerGamma + Lmu))*eOS^4*eps*(1 + eps)*Gamma[eps]^2)/(768*M^2*Pi^4)	0
+Direct22AllEpsilon	-1/384*(CSP*E^(2*eps*(EulerGamma + Lmu))*eOS^4*eps^2*Gamma[eps]^2)/(M^2*Pi^4)	0
+Exchange22AllEpsilon	(CSP*E^(2*eps*(EulerGamma + Lmu))*eOS^4*eps^2*Gamma[eps]^2)/(768*M^2*Pi^4)	0
+PanelDAllEpsilon	-1/768*(CSP*E^(2*eps*(EulerGamma + Lmu))*eOS^4*eps^2*Gamma[eps]^2)/(M^2*Pi^4)	0
+PanelBCFinite	(CSP*eOS^4*Lmu)/(768*M^2*Pi^4)	0
+Cgamma4	(eOS^3*(-(CSP*eOS*M) + CSP*eOS*Lmu*M - 8*dR*Pi^2))/(768*M^3*Pi^4)	0

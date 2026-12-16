@@ -1,0 +1,8 @@
+quantity	expression
+C_a	-1/96*(dR*eOS^3)/(M^3*Pi^2)
+delta_dR	(CSP*eOS*M)/(8*eps*Pi^2)
+C_b	-1/768*(CSP*eOS^4*(1 + eps + eps*Lmu))/(eps*M^2*Pi^4)
+C_c	(CSP*eOS^4*(1 + eps + 2*eps*Lmu))/(768*eps*M^2*Pi^4)
+C_d	-1/768*(CSP*eOS^4)/(M^2*Pi^4)
+C_b_plus_c	(CSP*eOS^4*Lmu)/(768*M^2*Pi^4)
+C_gamma4	(eOS^3*(-(CSP*eOS*M) + CSP*eOS*Lmu*M - 8*dR*Pi^2))/(768*M^3*Pi^4)

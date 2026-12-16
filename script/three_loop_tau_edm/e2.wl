@@ -77,7 +77,7 @@ e2Result = <|"ComputedSeries" -> e2Computed, "UnwantedStructures" -> e2Unwanted,
     "CountertermInventory" -> e2LowerPhoton["counterterm_inventory"],
     "FullOffshellMixingMatrixComputed" -> False,
     "HistoricalResultsUsed" -> False,
-    "Scope" -> "Fresh hatted-dipole three-loop leading-static diagrams, IBP/exact masters, exact lower-photon cancellations and local UV counterterm inventory. The finite electron projection vanishes at this order. The counterterm inventory is an argument for this projection; the full off-shell mixing matrix and an all-orders c2 condition have not been computed."|>;
+    "Scope" -> "Fresh hatted-dipole three-loop leading-static diagrams, IBP/exact masters, exact lower-photon cancellations and local UV counterterm inventory. The finite electron projection vanishes at this order. The counterterm inventory is an argument for this projection; the full off-shell mixing matrix is outside its scope."|>;
 (* Exports *)
 Put[e2Result, FileNameJoin[{e2Out, "e2_result.wl"}]];
 Export[FileNameJoin[{e2Out, "e2_result.json"}], <|

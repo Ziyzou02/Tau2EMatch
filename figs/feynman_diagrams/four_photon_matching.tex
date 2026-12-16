@@ -1,0 +1,110 @@
+% Compile from this directory with: pdflatex four_photon_matching.tex
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,decorations.markings}
+
+\tikzset{
+  photon/.style={line width=0.65pt,decorate,
+    decoration={snake,amplitude=1.35pt,segment length=5pt,
+      pre length=1pt,post length=1pt}},
+  fermion/.style={line width=0.8pt,postaction={decorate},
+    decoration={markings,mark=at position 0.5 with
+      {\arrow{Stealth[length=4pt,width=3.5pt]}}}},
+  dot/.style={circle,fill=black,inner sep=1.55pt},
+  source/.style={rectangle,fill=black,inner sep=2.4pt},
+  labeltext/.style={font=\small,inner sep=1pt},
+  panel/.style={font=\small,inner sep=0pt}
+}
+
+% The same crossed-circle symbol is used for a dipole and its counterterm;
+% the panel label distinguishes their coefficients.
+\newcommand{\dipolemark}[1]{%
+  \draw[fill=white,line width=0.7pt] #1 circle[radius=3.6pt];
+  \begin{scope}[shift={#1}]
+    \draw[line width=0.7pt] (-2.5pt,-2.5pt)--(2.5pt,2.5pt);
+    \draw[line width=0.7pt] (-2.5pt,2.5pt)--(2.5pt,-2.5pt);
+  \end{scope}
+}
+
+\newcommand{\dipoleloop}{%
+  \foreach \arcstart/\arcstop in {135/45,45/-45,-45/-135,-135/-225}{
+    \draw[fermion] (\arcstart:0.78) arc[start angle=\arcstart,end angle=\arcstop,radius=0.78];
+  }
+  \foreach \portangle/\photonindex/\portanchor in
+    {135/1/south east,45/2/south west,-45/3/north west,-135/4/north east}{
+    \draw[photon] (\portangle:0.78)--(\portangle:1.72)
+      node[labeltext,anchor=\portanchor] {$\gamma_{\photonindex}$};
+  }
+  \foreach \portangle in {45,-45,-135}{\node[dot] at (\portangle:0.78) {};}
+  \dipolemark{(135:0.78)}
+  \node at (0,0) {$\tau$};
+}
+
+% Two momentum loops meet at one local four-tau vertex. The square stands
+% for the full contact tensor, including its direct and exchange contractions.
+\newcommand{\contactloops}{%
+  \draw[fermion] (0,0) arc[start angle=0,end angle=180,radius=0.72];
+  \draw[fermion] (-1.44,0) arc[start angle=180,end angle=360,radius=0.72];
+  \draw[fermion] (0,0) arc[start angle=180,end angle=0,radius=0.72];
+  \draw[fermion] (1.44,0) arc[start angle=0,end angle=-180,radius=0.72];
+  \node at (-0.72,0) {$\tau$};
+  \node at (0.72,0) {$\tau$};
+  \node[source] at (0,0) {};
+  \node[labeltext,anchor=south] at (0,0.92) {$C_{SP}$};
+}
+
+\begin{document}
+\begin{tikzpicture}[font=\normalsize,line cap=round,line join=round]
+  % (a) One-loop local-dipole contribution.
+  \begin{scope}
+    \dipoleloop
+    \node[panel] at (0,-1.72) {(a) $d_\tau$ insertion};
+  \end{scope}
+
+  % (b) The one-loop source-mixing counterterm in the one-loop box.
+  \begin{scope}[shift={(5.6,0)}]
+    \dipoleloop
+    \node[panel] at (0,-1.72) {(b) $\delta d_\tau$ insertion};
+  \end{scope}
+
+  % (c) Two-loop four-tau source with the 1+3 photon partition.
+  \begin{scope}[shift={(0,-3.9)}]
+    \contactloops
+    \coordinate (L) at (-1.44,0);
+    \coordinate (U) at (1.08,0.62354);
+    \coordinate (R) at (1.44,0);
+    \coordinate (D) at (1.08,-0.62354);
+    \draw[photon] (L)--(-2.27,0)
+      node[labeltext,anchor=east] {$\gamma_1$};
+    \draw[photon] (U)--(1.60,1.23)
+      node[labeltext,anchor=south west] {$\gamma_2$};
+    \draw[photon] (R)--(2.27,0)
+      node[labeltext,anchor=west] {$\gamma_3$};
+    \draw[photon] (D)--(1.60,-1.23)
+      node[labeltext,anchor=north west] {$\gamma_4$};
+    \foreach \portname in {L,U,R,D}{\node[dot] at (\portname) {};}
+    \node[panel] at (0,-1.72) {(c) $C_{SP}$: $1+3$};
+  \end{scope}
+
+  % (d) Two-loop four-tau source with the 2+2 photon partition.
+  \begin{scope}[shift={(5.6,-3.9)}]
+    \contactloops
+    \coordinate (LU) at (-1.08,0.62354);
+    \coordinate (LD) at (-1.08,-0.62354);
+    \coordinate (RU) at (1.08,0.62354);
+    \coordinate (RD) at (1.08,-0.62354);
+    \draw[photon] (LU)--(-1.72,1.23)
+      node[labeltext,anchor=south east] {$\gamma_1$};
+    \draw[photon] (LD)--(-1.72,-1.23)
+      node[labeltext,anchor=north east] {$\gamma_2$};
+    \draw[photon] (RU)--(1.72,1.23)
+      node[labeltext,anchor=south west] {$\gamma_3$};
+    \draw[photon] (RD)--(1.72,-1.23)
+      node[labeltext,anchor=north west] {$\gamma_4$};
+    \foreach \portname in {LU,LD,RU,RD}{\node[dot] at (\portname) {};}
+    \node[panel] at (0,-1.72) {(d) $C_{SP}$: $2+2$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

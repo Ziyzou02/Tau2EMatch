@@ -1,0 +1,183 @@
+{
+  "assumptions": "d_e(m_tau)=0; no independent semileptonic source; fixed matching/nuclear/molecular inputs; independent Gaussian errors.",
+  "experimental_inputs": [
+    {
+      "name": "ThO",
+      "year": 2018,
+      "observed": 4.3e-30,
+      "stat": 3.1e-30,
+      "syst": 2.6e-30,
+      "r": 1.5e-20,
+      "source": "https://doi.org/10.1038/s41586-018-0599-8"
+    },
+    {
+      "name": "HfF+",
+      "year": 2023,
+      "observed": -1.3e-30,
+      "stat": 2e-30,
+      "syst": 6e-31,
+      "r": 9.2e-21,
+      "source": "https://doi.org/10.1126/science.adg4084"
+    }
+  ],
+  "matching": {
+    "A3": 2.751436956674739,
+    "BSP": 6.104225858978309,
+    "alpha": 0.0072973525643314245,
+    "mass_e_GeV": 0.00051099895069,
+    "mass_tau_GeV": 1.77693,
+    "GF_GeV_minus2": 1.1663787e-05,
+    "hbar_c_GeV_cm": 1.973269804e-14
+  },
+  "nuclei": [
+    {
+      "name": "Th",
+      "Z": 90,
+      "A": 232,
+      "kappa": 0.66,
+      "radius_fm": 7.803684737242052,
+      "eta_GeV": 1.8943313254039366e-07
+    },
+    {
+      "name": "Hf",
+      "Z": 72,
+      "A": 180,
+      "kappa": 0.76,
+      "radius_fm": 7.170694540073436,
+      "eta_GeV": 1.958211265704229e-07
+    }
+  ],
+  "electron_response": [
+    9.916436260715156e-12,
+    9.769980797501723e-27
+  ],
+  "gamma4_response": [
+    -80164479.871381,
+    -3.559992118541003e-08
+  ],
+  "cs_response": [
+    [
+      9599961.047211852,
+      4.2632080593808866e-09
+    ],
+    [
+      9923687.382915169,
+      4.406970384729597e-09
+    ]
+  ],
+  "molecular_response": [
+    [
+      1.0060435676423335e-11,
+      9.833928918392437e-27
+    ],
+    [
+      1.0007734184637975e-11,
+      9.810524925041236e-27
+    ]
+  ],
+  "source_order": [
+    "d_tau(m_tau) [e cm]",
+    "C_SP(m_tau) [GeV^-2]"
+  ],
+  "fit_parameter_units": [
+    1e-16,
+    0.1
+  ],
+  "source_axis_units": [
+    1e-17,
+    0.001
+  ],
+  "observable_unit_e_cm": 1e-29,
+  "scaled_design": [
+    [
+      100.60435676423334,
+      98.33928918392438
+    ],
+    [
+      100.07734184637975,
+      98.10524925041237
+    ]
+  ],
+  "best_fit": [
+    1.9436966380471002e-16,
+    -0.19840935564483117
+  ],
+  "covariance": [
+    [
+      2.4970971348011933e-32,
+      -2.5488386525150795e-17
+    ],
+    [
+      -2.5488386525150795e-17,
+      0.026016558626542997
+    ]
+  ],
+  "correlation": -0.9999993131916491,
+  "joint_95_axis_projections": [
+    [
+      -1.9242833197404615e-16,
+      5.811676595834662e-16
+    ],
+    [
+      -0.5932223349764237,
+      0.1964036236867615
+    ]
+  ],
+  "joint_delta_chi2": 5.99146454710798,
+  "chi2_min": 9.985672677163123e-26,
+  "predicted_D_at_best_fit_e_cm": [
+    4.299999999998889e-30,
+    -1.3000000000003271e-30
+  ],
+  "predicted_de_at_best_fit_e_cm": -1.1001212558649913e-29,
+  "predicted_Cs_at_best_fit": [
+    1.0200808372432668e-09,
+    1.0544796259402109e-09
+  ],
+  "weighted_design_condition": 1706.8229548966308,
+  "contour_max_delta_chi2_error": 6.640021865678136e-12,
+  "collider_comparison": [
+    {
+      "name": "belle",
+      "energy_GeV": 10.58,
+      "mean_Re_Im_e_cm": [
+        -6.200000000000001e-18,
+        -4e-18
+      ],
+      "sigma_Re_Im_e_cm": [
+        6.2756255201732455e-18,
+        3.214344778625321e-18
+      ],
+      "joint_delta_chi2": 5.99146454710798,
+      "boundary_error": 8.881784197001252e-15
+    },
+    {
+      "name": "belle_ii",
+      "energy_GeV": 10.58,
+      "mean_Re_Im_e_cm": [
+        0.0,
+        0.0
+      ],
+      "sigma_Re_Im_e_cm": [
+        6.6e-19,
+        1.2e-19
+      ],
+      "joint_delta_chi2": 5.99146454710798,
+      "boundary_error": 4.440892098500626e-15
+    },
+    {
+      "name": "stcf",
+      "energy_GeV": 6.3,
+      "mean_Re_Im_e_cm": [
+        0.0,
+        0.0
+      ],
+      "sigma_Re_Im_e_cm": [
+        2.8e-18,
+        7e-19
+      ],
+      "joint_delta_chi2": 5.99146454710798,
+      "boundary_error": 6.217248937900877e-15
+    }
+  ]
+}

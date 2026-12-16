@@ -1,4 +1,4 @@
-(* Four-loop C_SP -> d_e matching coefficient in MS0 (all c_i = 0), conventions of conventions.md.
+(* Four-loop C_SP -> d_e matching coefficient in MS0 (pole-only subtraction), conventions of conventions.md.
    Input : results/four_all.m (src/collect4.py), FIRE reductions ibp/F4a/<tag>_reduction.m, ibp/F3/<tag>_reduction.m,
            numeric F4a master Laurent coefficients results/masters_values.m (symbols m[class, n]).
    Normalisation: B_SP = (a1 - I b2)/128 for Qt^4 Qe^3 = -1 (see ../conventions.md, three-loop T = (I/64)(a1 - I b2)).
@@ -15,7 +15,7 @@ loadRed[fam_, tags_] := Module[{lst = Get["ibp/" <> fam <> "/" <> # <> "_reducti
 {m4, r4} = loadRed["F4a", tag4];
 {m3, r3} = loadRed["F3", tag3];
 (* 2+2 sector: F4b family reduced in F4b (ibp/F4b/r1); the F4b masters carry no ISP and are mapped onto F4a
-   integrals by the momentum relabelling of src/f4b_map.py: F4a lines (1..8) = F4b lines (4,5,2,3,1,8,7,6) *)
+   integrals by the momentum relabelling of src/prepare_f4b_images.wl: F4a lines (1..8) = F4b lines (4,5,2,3,1,8,7,6) *)
 {mB, rB} = loadRed["F4b", "r1"]; rdB = Dispatch[rB];
 If[! AllTrue[mB, #[[10]] == 0 && #[[11]] == 0 &], Print["F4b master with ISP power"]; Exit[8]];
 mB2A = (# -> j[F4a, #[[5]], #[[6]], #[[3]], #[[4]], #[[2]], #[[9]], #[[8]], #[[7]], 0, 0]) & /@ mB;

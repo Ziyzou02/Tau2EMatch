@@ -9,14 +9,6 @@ F4b -> F4a (momentum relabelling lA' = lB, lB' = -(lA+k1), k1' = k1+k2, k2' = -k
 Usage: python3 src/collect4.py results/four_all.m
 """
 import json, glob, re, sys, os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import f4b_map
-F4B_TO_F4A = [3, 4, 1, 2, 0, 7, 6, 5]
-
-def map_b(t):
-    if t[8] != 0 or t[9] != 0:
-        raise ValueError('F4b integral with ISP power: %s' % (t,))
-    return tuple(t[i] for i in F4B_TO_F4A) + (0, 0)
 
 def rows_of(sector, pattern, kind_of):
     rows = []

@@ -1,32 +1,55 @@
 {
   "paths_relative_to": "project root",
-  "updated": "2026-10-20",
+  "updated": "2026-12-16",
   "figures": [
     {
+      "figure": 1,
       "pdf": "figs/feynman_diagrams/one_loop_tau_leading.pdf",
       "svg": "figs/feynman_diagrams/one_loop_tau_leading.svg",
       "drawing_source": "figs/feynman_diagrams/one_loop_tau_leading.svg",
       "conversion": "Editable SVG master; vector PDF used by the manuscript."
     },
     {
+      "figure": 2,
       "pdf": "figs/feynman_diagrams/four_loop_sp_source.pdf",
       "svg": "figs/feynman_diagrams/four_loop_sp_source.svg",
       "drawing_source": "figs/feynman_diagrams/four_loop_sp_source.svg",
       "conversion": "Editable SVG master; vector PDF used by the manuscript."
     },
     {
+      "figure": 3,
       "pdf": "figs/edm_joint_constraints_linear.pdf",
-      "drawing_source": "script/tau_pair_phenomenology/phenomenology.py",
-      "coordinate_presentation": "d_tau(m_tau) [1e-17 e cm]; C_SP(m_tau) [1e-3 GeV^-2]",
-      "reference_paper": "https://arxiv.org/abs/2510.23348",
-      "reference_locator": "Table I; projections in manuscript caption.",
-      "verification_record": "numer_out/tau_pair_phenomenology/linear_axes/checks.json",
-      "typography": "Printed-size Computer Modern text; statistical interpretation is in the manuscript caption.",
+      "drawing_source": "script/molecular_edm/tau_sources.py",
+      "verification_record": "numer_out/molecular_edm/tau_source_results.json",
       "confidence_level": 0.95,
-      "delta_chi2": 5.991464547107982,
-      "degrees_of_freedom": 2,
-      "correlation_assumed": 0.0,
-      "interpretation": "Approximate uncorrelated Gaussian joint tau contours; separate electron 90% C.L. band."
+      "interpretation": "Individual ThO and HfF+ exclusions, joint Belle Re/Im exclusion and Belle II and STCF projections."
+    },
+    {
+      "figure": 4,
+      "pdf": "figs/feynman_diagrams/counterterm_insertions.pdf",
+      "svg": "figs/feynman_diagrams/counterterm_insertions.svg",
+      "drawing_source": "figs/feynman_diagrams/counterterm_insertions.svg",
+      "conversion": "Vector paths recovered from the manuscript PDF using pdftocairo -svg. Export the SVG page as PDF."
+    },
+    {
+      "figure": 5,
+      "pdf": "figs/feynman_diagrams/evanescent_generation.pdf",
+      "svg": "figs/feynman_diagrams/evanescent_generation.svg",
+      "drawing_source": "figs/feynman_diagrams/evanescent_generation.svg",
+      "conversion": "Vector paths recovered from the manuscript PDF using pdftocairo -svg. Export the SVG page as PDF."
+    },
+    {
+      "figure": 6,
+      "pdf": "figs/de_cs_joint_95cl.pdf",
+      "drawing_source": "script/molecular_edm/joint_fit.py",
+      "verification_record": "numer_out/molecular_edm/fit_results.json",
+      "confidence_level": 0.95
+    },
+    {
+      "figure": 7,
+      "pdf": "figs/feynman_diagrams/four_photon_matching.pdf",
+      "drawing_source": "figs/feynman_diagrams/four_photon_matching.tex",
+      "conversion": "Run pdflatex from the diagram directory."
     }
   ]
 }

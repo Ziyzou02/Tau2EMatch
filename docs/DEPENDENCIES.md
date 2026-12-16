@@ -28,12 +28,42 @@ Independent reductions use WolframScript and FIRE6. Set `FIRE6_ROOT` to an insta
 
 Plot rendering requires a working LaTeX installation in addition to the Python plotting dependencies.
 
-`BMHV_PYTHON` and `BMHV_JULIA` select production interpreters. The coefficient runner supports `BMHV_OUTPUT_ROOT`; the mixed Wolfram/Julia pipeline uses the local `numer_out/` tree and rejects an incompatible alternate output root.
+`BMHV_PYTHON` and `BMHV_JULIA` select production interpreters. Run the combined recipe with the project-local `numer_out/` output directory.
 
 ## Inputs and outputs
 
-The fixed tensor, degree table and numerical comparisons are listed in [numer_out/README.md](../numer_out/README.md). They are inputs to checks even though their directory also holds generated results. The exact [I13 coefficient table](../ancillary/I13_polynomials.md) is retained for inspection; production scripts derive those polynomial expressions directly.
+[numer_out/](../numer_out/README.md) holds generated calculation results. The exact [I13 coefficient table](../ancillary/I13_polynomials.md) is retained for inspection; production scripts derive those polynomial expressions directly.
 
 [reproduction.json](../script/reproduction.json) defines production stages, generated prerequisites and output locations. Missing generated intermediates require running their producing stages. Cross-check results, reduction files, logs, caches and compiled integration libraries are generated locally.
 
-The two SVG diagram masters under `figs/feynman_diagrams/` are included. PDF paths in the figure manifest are rendering destinations, not required inputs to the multiloop workflow.
+The four SVG diagrams under `figs/feynman_diagrams/` are included. PDF paths in the figure manifest are rendering destinations, not required inputs to the multiloop workflow.
+
+## Additional calculations and diagrams
+
+The four-photon calculation and momentum-space check require only a Wolfram console
+kernel. The molecular plots use the Python packages in [requirements.txt](../script/requirements.txt)
+and Matplotlib mathtext. The [four-photon diagram](../figs/feynman_diagrams/four_photon_matching.tex)
+uses standalone, TikZ and the NewTX fonts. Run `pdflatex four_photon_matching.tex`
+from `figs/feynman_diagrams/`.
+
+Figures 1, 2, 4 and 5 use the SVG files in [the figure manifest](../figs/manifest.json).
+The two Appendix A diagrams were recovered as vector outlines from the manuscript PDFs
+with `pdftocairo -svg`. Their labels are paths. To export each diagram, run
+the following in `figs/feynman_diagrams/` with Inkscape installed.
+
+```text
+inkscape one_loop_tau_leading.svg --export-area-page --export-filename=one_loop_tau_leading.pdf
+inkscape four_loop_sp_source.svg --export-area-page --export-filename=four_loop_sp_source.pdf
+inkscape counterterm_insertions.svg --export-area-page --export-filename=counterterm_insertions.pdf
+inkscape evanescent_generation.svg --export-area-page --export-filename=evanescent_generation.pdf
+```
+
+## External software references
+
+FIRE6, pySecDec, FORM and LiteRed are external software. The project supplies its own calculation scripts, integral indices and interfaces. Install external tools separately.
+
+- A. V. Smirnov and F. S. Chukharev, [FIRE6, Feynman Integral REduction with modular arithmetic](https://doi.org/10.1016/j.cpc.2019.106877).
+- S. Borowka and collaborators, [pySecDec](https://arxiv.org/abs/1703.09692).
+- G. Heinrich and collaborators, [Numerical scattering amplitudes with pySecDec](https://arxiv.org/abs/2305.19768).
+- J. Kuipers and collaborators, [FORM version 4.0](https://arxiv.org/abs/1203.6543).
+- [LiteRed2/RNL version and upstream installation instructions](../script/three_loop_tau_edm/vendor/README.md).

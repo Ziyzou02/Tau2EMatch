@@ -1,0 +1,57 @@
+{
+  "inputs": [
+    {
+      "name": "ThO",
+      "year": 2018,
+      "observed": 4.3e-30,
+      "stat": 3.1e-30,
+      "syst": 2.6e-30,
+      "r": 1.5e-20,
+      "source": "https://doi.org/10.1038/s41586-018-0599-8"
+    },
+    {
+      "name": "HfF+",
+      "year": 2023,
+      "observed": -1.3e-30,
+      "stat": 2e-30,
+      "syst": 6e-31,
+      "r": 9.2e-21,
+      "source": "https://doi.org/10.1126/science.adg4084"
+    }
+  ],
+  "assumptions": "Independent Gaussian errors; stat/syst added in quadrature; fixed r_X; universal C_S.",
+  "sigma_e_cm": [
+    4.045985664828782e-30,
+    2.0880613017821104e-30
+  ],
+  "parameter_order": [
+    "d_e [e cm]",
+    "C_S"
+  ],
+  "axis_units": [
+    1e-29,
+    1e-09
+  ],
+  "best_fit": [
+    -1.018275862068965e-29,
+    9.6551724137931e-10
+  ],
+  "covariance": [
+    [
+      7.034948870392389e-59,
+      -6.421046373365042e-39
+    ],
+    [
+      -6.42104637336504e-39,
+      6.162306777645661e-19
+    ]
+  ],
+  "correlation": -0.9752224183973097,
+  "chi2_min": 3.0152930750702956e-31,
+  "chi2_at_origin": 1.5171198713242502,
+  "joint_confidence": 0.95,
+  "joint_degrees_of_freedom": 2,
+  "joint_delta_chi2": 5.99146454710798,
+  "individual_band_z": 1.9599639845400536,
+  "contour_max_delta_chi2_error": 3.375077994860476e-14
+}

@@ -6,39 +6,37 @@ This directory contains the calculation stages and execution tools for the manus
 
 | Directory | Contents |
 |---|---|
-| [common/](common) | Matching constants, evanescent prescription and process helpers |
+| [common/](common) | Numerical matching constants and portable file handling |
 | [one_loop_tau_edm/](one_loop_tau_edm) | One-loop current, form factor, source conversion and renormalization checks |
 | [three_loop_tau_edm/](three_loop_tau_edm/README.md) | Local tau-dipole transfer and E2 projection |
-| [four_loop_sp_edm/](four_loop_sp_edm) | I13/I22 kernels and integration, BMHV subtractions, matching assembly and evanescent coefficients |
-| [tau_pair_phenomenology/](tau_pair_phenomenology/README.md) | Electron/tau constraints, the timelike form factor and the manuscript figure |
+| [four_loop_sp_edm/](four_loop_sp_edm) | I13/I22 kernels, BMHV subtractions, matching and E3 projection |
+| [tau_pair_phenomenology/](tau_pair_phenomenology/README.md) | Timelike form factor and collider inputs for Figure 3 |
 
 ## Execution tools
 
 | Entry | Function |
 |---|---|
 | [reproduce.py](reproduce.py), [reproduction.json](reproduction.json) | Stage selection, dependency order, input/output checks and calculation commands |
-| [run_coefficients.py](run_coefficients.py) | Auxiliary bare-coordinate c2, c3, c1 leading and c1 NLO calculation |
 | [four_loop_sp_edm/run_all.wl](four_loop_sp_edm/run_all.wl) | Four-loop stage selector; `FOURLOOP_STAGE` accepts `prepare`, `symbolic`, `assemble` or `all`, with `assemble` as the default |
 | [four_loop_sp_edm/bmhv/run_static.ps1](four_loop_sp_edm/bmhv/run_static.ps1) | Windows launcher for the assembly stage |
 | [four_loop_sp_edm/specialfunction/matching.jl](four_loop_sp_edm/specialfunction/matching.jl) | Numerical matching from the I13/I22 endpoint results |
-| [tau_pair_phenomenology/phenomenology.py](tau_pair_phenomenology/phenomenology.py) | Constraint calculation, independent Phi integration check and figure generation |
+| [tau_pair_phenomenology/phenomenology.py](tau_pair_phenomenology/phenomenology.py) | Timelike response and independent Phi integral check |
 
 ```text
 python -B script/reproduce.py --plan
 python -B script/reproduce.py --run all
-python -B script/run_coefficients.py --stage all --workers 2
 python -B script/tau_pair_phenomenology/phenomenology.py
 ```
 
-`--run all` includes the coefficient calculation; `run_coefficients.py` also provides a separate coefficient entry. `--run STAGE` uses the prerequisite outputs for that stage, and `--with-dependencies` executes its dependencies. The stage recipe runs each calculation in a separate process and checks its declared outputs.
+`--run all` includes the E1 audit and the E2/E3 projections. Use `--run STAGE --with-dependencies` to regenerate the prerequisite outputs for a stage.
 
 ## Environments and data
 
 Python dependencies are in [requirements.txt](requirements.txt). Julia environments are specified by the [three-loop project](three_loop_tau_edm/Project.toml) and [four-loop project](four_loop_sp_edm/Project.toml).
 
-The coefficient workflow uses Python and a Wolfram command-line kernel with FeynCalc and the externally obtained [LiteRed2/RNL sources](three_loop_tau_edm/vendor/README.md). It supports Windows; `BMHV_PYTHON` and `BMHV_WOLFRAM` select the executables. Its `BMHV_OUTPUT_ROOT` setting selects the output directory. The mixed Wolfram/Julia matching pipeline uses `numer_out/` under that calculation root.
+Set `BMHV_PYTHON` and `BMHV_WOLFRAM` to select executables. The mixed Wolfram/Julia pipeline uses `numer_out/` under the calculation root. The E2 reduction uses the separately installed [LiteRed2/RNL sources](three_loop_tau_edm/vendor/README.md).
 
-The [numer_out index](../numer_out/README.md) identifies fixed inputs and output locations. The [root README](../README.md) describes environment settings and stage commands.
+The [numer_out index](../numer_out/README.md) describes generated outputs. The [root README](../README.md) describes environment settings and stage commands.
 
 ## Stage map
 
@@ -53,9 +51,26 @@ The [recipe](reproduction.json) defines these stages and their dependency order:
 | `endpoint13` | Refined I13 value and grid, map, cutoff and arithmetic checks |
 | `endpoint22` | Refined I22 value, independent five-dimensional comparison and convergence checks |
 | `assembly` | Static assembly and endpoint-based numerical matching |
-| `coefficients` | Auxiliary bare-coordinate c2/c3/c1 leading/NLO equations and their mixing/projection ingredients |
+| `projections` | Static E2 and E3 projections, including the three-hatted sector |
 
-The manuscript uses renormalized finite subtractions `[E_i]_R=[E_i]_MSbar-b_i[O_eD]_MSbar`. The auxiliary `c_i` calculated by the `coefficients` stage instead parameterize a bare-coordinate transformation `T=1+epsilon C`; they are not the manuscript's `b_i`. See the [coefficient conventions](four_loop_sp_edm/bmhv/evanescent_coefficients/README.md) and [scheme comparison scope](../crosscheck/coverage.md).
+## Static electron-dipole projections
+
+The manuscript fixes the finite subtractions by requiring the renormalized
+static electron-dipole projections to vanish. The [E1 audit](four_loop_sp_edm/bmhv/evanescent_13_rg_audit.wl)
+checks the finite coefficient `23/9 + 48 zeta(3)` during assembly.
+
+```text
+python -B script/reproduce.py --run projections
+```
+
+The [E2 calculation](three_loop_tau_edm/README.md) retains the positive powers
+of epsilon needed in source-pole products. The [E3 generator](four_loop_sp_edm/bmhv/e3_projection.py)
+enumerates eight photon and tensor configurations. Its [evaluator](four_loop_sp_edm/bmhv/e3_projection.wl)
+checks their inventory, Ward projections and UV poles. In units of
+`m_e e^3/(16 pi^2)^2` with the common scale factor stripped, the one-hatted
+component is 24 and the three-hatted component vanishes. Results are in `numer_out/three_loop_tau_edm/e2_result.wl`
+and `numer_out/four_loop_sp_edm/e3_projection/e3_result.wl`.
+The assembly uses its own sector results. See [coverage](../crosscheck/coverage.md).
 
 ## Matching inputs and precision
 
@@ -78,4 +93,22 @@ B_{SP}=I_{13}+I_{22}-\frac{19775}{41472}
 
 The manuscript displays `BSP = 6.104`. The numerical presentation file specifies `6.104226` with an absolute allowance of `0.000021`. This allowance covers empirical quadrature convergence and rounding; it is neither a statistical confidence interval nor a rigorous integration bound, and excludes omitted perturbative and power corrections. The long central-value string and the 256-bit final arithmetic do not imply that the integrals are accurate to all stored digits. The assembly audit compares the calculated result and its propagated allowance with the presentation value. The figure reads the presentation file; running the figure alone does not reproduce the integrals.
 
-The I13 precision, peak and mapped checks share an implementation with separate wrappers. `endpoint22.jl` supports single integrations and batch refinement; `endpoint22_batch.jl` calls its batch mode. The recipe specifies the output filenames. The [phenomenology index](tau_pair_phenomenology/README.md) describes the figure inputs and numerical checks.
+The I13 audit compares endpoint maps, integration grids and arithmetic precision. The I22 audit compares the endpoint estimate to a direct five-dimensional Gauss integral at order 80. Both feed the matching uncertainty analysis. The [molecular fit guide](molecular_edm/README.md) describes the figure inputs and numerical checks.
+
+## Checks of the physical result
+
+The three-loop stage runs [Ward identities](three_loop_tau_edm/ward_checks.wl) and charge conjugation checks. After it finishes, [compare_literature.wl](three_loop_tau_edm/compare_literature.wl) compares the integrated transfer to the published analytic coefficient.
+
+The symbolic stage checks the [soft photon Ward identity](four_loop_sp_edm/bmhv/dipole13_soft_ward.wl) and [renormalization group consistency](four_loop_sp_edm/bmhv/extended_rg_validation.wl). The separate [source logarithm calculation](four_loop_sp_edm/rg_logarithm.wl) tests scale cancellation between the induced dipole and the explicit logarithm using the one-loop, three-loop and four-loop inventory outputs. Run these optional comparisons in fresh kernels after the corresponding stages.
+
+```text
+math -noinit -noprompt -script script/three_loop_tau_edm/compare_literature.wl
+math -noinit -noprompt -script script/four_loop_sp_edm/rg_logarithm.wl
+```
+
+## Additional calculations
+
+- [Four-photon matching](four_photon_matching/README.md) derives the constant-field coefficient in Appendix D.
+- [Molecular EDMs](molecular_edm/README.md) generates Figures 3 and 6 with the ThO and HfF+ inputs.
+
+Run these separately from `reproduce.py --run all`, as described in the [project README](../README.md).

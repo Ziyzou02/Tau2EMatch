@@ -2,7 +2,7 @@
 
 julia_version = "1.13.1"
 manifest_format = "2.1"
-project_hash = "58d270ae73dec7915f560adc979b73b508ec6bcc"
+project_hash = "92ab5ecd798d59968c6704e9df3f7fea292d388c"
 
 [[deps.Dates]]
 deps = ["Printf"]
@@ -13,15 +13,6 @@ version = "1.11.0"
 deps = ["Unicode"]
 uuid = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 version = "1.11.0"
-
-[[deps.Random]]
-deps = ["SHA"]
-uuid = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
-version = "1.11.0"
-
-[[deps.SHA]]
-uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
-version = "1.0.0"
 
 [[deps.TOML]]
 deps = ["Dates"]

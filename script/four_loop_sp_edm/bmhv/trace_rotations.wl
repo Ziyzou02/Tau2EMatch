@@ -20,7 +20,7 @@ trRoot = DirectoryName[DirectoryName[DirectoryName[DirectoryName[$InputFileName]
 
 trOut = FileNameJoin[{trRoot, "numer_out", "four_loop_sp_edm", "bmhv"}];
 
-trProjectionPath = FileNameJoin[{trOut, "trace_projected33_expanded_reference.wl"}];
+trProjectionPath = FileNameJoin[{trOut, "trace_projected33.wl"}];
 
 trRotationPath = FileNameJoin[{trOut, "projector_rotations.wl"}];
 

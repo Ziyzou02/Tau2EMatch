@@ -98,14 +98,7 @@ If[Environment["BMHV_PBLOCK_IBP_STAGE"] =!= "reduce",
     Exit[0]
 ];
 
-ciPrefix =
-
-    (* Calculation *)
-
-    If[Environment["BMHV_PBLOCK_IBP_INPUT"] === "fast",
-        "trace_33_pblock_fast",
-        "trace_33_pblock"
-    ];
+ciPrefix = "trace_33_pblock_fast";
 
 ciScalarPath = FileNameJoin[{ciOut, ciPrefix <> "_scalar.wl"}];
 

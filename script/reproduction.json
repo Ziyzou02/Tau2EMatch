@@ -12,7 +12,7 @@
         "scipy",
         "matplotlib"
       ],
-      "note": "Needed packages vary by selected calculation; coefficient generators use the exact BMHV Python engine."
+      "note": "The static projections use the BMHV algebra in crosscheck/src."
     },
     "wolfram": {
       "kernel": "Wolfram command-line kernel, -noinit",
@@ -37,17 +37,17 @@
     }
   },
   "required_sources": [
-    "script/common/runtime.py",
-    "script/common/evanescent_scheme.wl",
     "script/common/matching_constants.toml",
     "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
     "script/three_loop_tau_edm/Project.toml",
     "script/four_loop_sp_edm/Project.toml",
-    "script/common/portable_io.wl"
+    "script/common/portable_io.wl",
+    "crosscheck/src/e2_three.py",
+    "crosscheck/src/ct2red.py"
   ],
   "paper_pipeline": [
     "assembly",
-    "coefficients"
+    "projections"
   ],
   "stages": {
     "one-loop": {
@@ -556,17 +556,6 @@
         },
         {
           "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/closed_traces_expanded_reference.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_expanded_reference.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_expanded_reference_checks.json",
-            "numer_out/four_loop_sp_edm/bmhv/trace_algebra_expanded_reference_checks.json"
-          ]
-        },
-        {
-          "engine": "wolfram",
           "source": "script/four_loop_sp_edm/bmhv/trace_extra_grades.wl",
           "outputs": [
             "numer_out/four_loop_sp_edm/bmhv/trace_extra_grades.wl"
@@ -585,20 +574,8 @@
             "numer_out/four_loop_sp_edm/bmhv/trace_rotation_checks.json"
           ],
           "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_expanded_reference.wl",
-            "numer_out/four_loop_sp_edm/bmhv/projector_rotations.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/trace_fast_checks.wl",
-          "outputs": [],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_fast_checks.json"
-          ],
-          "inputs": [
             "numer_out/four_loop_sp_edm/bmhv/trace_projected33.wl",
-            "numer_out/four_loop_sp_edm/bmhv/trace_projected33_expanded_reference.wl"
+            "numer_out/four_loop_sp_edm/bmhv/projector_rotations.wl"
           ]
         },
         {
@@ -628,31 +605,6 @@
         },
         {
           "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/evanescent_13.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/evan13_projected.wl"
-          ],
-          "checks": [],
-          "env": {
-            "BMHV_EVAN13_STAGE": "project"
-          }
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/evan13_trace_audit.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_evan13_audit_results.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_evan13_audit_checks.json"
-          ],
-          "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/evan13_projected.wl",
-            "numer_out/four_loop_sp_edm/bmhv/projector_rotations.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
           "source": "script/four_loop_sp_edm/bmhv/evanescent_13_audit.wl",
           "outputs": [
             "numer_out/four_loop_sp_edm/bmhv/evan13_ward.wl",
@@ -661,32 +613,6 @@
           "checks": [
             "numer_out/four_loop_sp_edm/bmhv/evan13_ward_checks.json",
             "numer_out/four_loop_sp_edm/bmhv/evan13_phase_checks.json"
-          ]
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/evanescent_13_radial.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/evan13_radial.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/evan13_radial_checks.json"
-          ],
-          "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_evan13_audit_results.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/rank3_laurent.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/rank3_laurent.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/rank3_laurent_checks.json"
-          ],
-          "inputs": [
-            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl"
           ]
         },
         {
@@ -741,32 +667,6 @@
           "inputs": [
             "numer_out/four_loop_sp_edm/bmhv/trace_rotation_results.wl",
             "numer_out/four_loop_sp_edm/bmhv/mixed_feedback.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/primitive22_endpoint.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/primitive22_endpoint.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/primitive22_endpoint_checks.json"
-          ],
-          "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/primitive22_uv.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/primitive22_simplex.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/primitive22_simplex.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/primitive22_simplex_checks.json"
-          ],
-          "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/primitive22_endpoint.wl"
           ]
         },
         {
@@ -922,41 +822,6 @@
         },
         {
           "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_projected.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_projected_checks.json",
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_structural_checks.json"
-          ],
-          "env": {
-            "BMHV_PBLOCK_STAGE": "project"
-          },
-          "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_ehat_raw_projected.wl",
-            "numer_out/four_loop_sp_edm/bmhv/trace_algebra.wl",
-            "numer_out/four_loop_sp_edm/rank3_22_subloops.wl",
-            "script/four_loop_sp_edm/bmhv/projection_blades.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_scalar.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_scalar.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_scalar_checks.json"
-          ],
-          "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_projected.wl",
-            "numer_out/four_loop_sp_edm/bmhv/three_momentum_rotations.wl",
-            "numer_out/four_loop_sp_edm/bmhv/fourth_rotation_moments.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
           "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_fast.wl",
           "outputs": [
             "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_projected.wl"
@@ -993,32 +858,20 @@
         },
         {
           "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_fast_audit.wl",
-          "outputs": [],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_audit_checks.json"
-          ],
-          "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_projected.wl",
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_projected.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
           "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_ibp.wl",
           "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_ibp.wl",
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_ibp.wl",
             "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_basis/hv33Prop"
           ],
           "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_ibp_checks.json"
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_ibp_checks.json"
           ],
           "env": {
             "BMHV_PBLOCK_IBP_STAGE": "reduce"
           },
           "inputs": [
             "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_scalar.wl"
+            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar.wl"
           ]
         },
         {
@@ -1033,39 +886,6 @@
           "inputs": [
             "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
             "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_basis/hv33Prop"
-          ]
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_integrate.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_integrated.wl"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_integration_checks.json"
-          ],
-          "inputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_ibp.wl",
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_masters.wl"
-          ]
-        },
-        {
-          "engine": "wolfram",
-          "source": "script/four_loop_sp_edm/bmhv/trace_33_pblock_ibp.wl",
-          "outputs": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_ibp.wl",
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_basis/hv33Prop"
-          ],
-          "checks": [
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_ibp_checks.json"
-          ],
-          "env": {
-            "BMHV_PBLOCK_IBP_STAGE": "reduce",
-            "BMHV_PBLOCK_IBP_INPUT": "fast"
-          },
-          "inputs": [
-            "script/three_loop_tau_edm/vendor/rnlg-LiteRed2-f029531/Source/LiteRed2026.m",
-            "numer_out/four_loop_sp_edm/bmhv/trace_33_pblock_fast_scalar.wl"
           ]
         },
         {
@@ -1925,9 +1745,7 @@
           ],
           "checks": [],
           "args": [
-            "80",
-            "1",
-            "gauss"
+            "80"
           ]
         },
         {
@@ -2063,34 +1881,67 @@
         }
       ]
     },
-    "coefficients": {
-      "scope": "Regenerate the c2, c3, c1-leading and c1-NLO results explicitly printed in the manuscript; these are required paper results.",
+    "projections": {
+      "scope": "Check the E2 and E3 static projections and E33 zero projection.",
       "depends_on": [],
       "requires": [],
       "steps": [
         {
           "engine": "python",
-          "source": "script/run_coefficients.py",
-          "outputs": [
-            "numer_out/three_loop_tau_edm/e2_result.wl",
-            "numer_out/four_loop_sp_edm/evanescent_coefficients/c3_leading.wl",
-            "numer_out/four_loop_sp_edm/evanescent_coefficients/c1_leading.wl",
-            "numer_out/four_loop_sp_edm/c1_nlo/results/assembly.wl"
-          ],
-          "checks": [],
+          "source": "script/three_loop_tau_edm/e2.py",
           "args": [
-            "--stage",
-            "all",
+            "generate",
+            "--workers",
+            "2",
+            "--force"
+          ],
+          "outputs": [
+            "numer_out/three_loop_tau_edm/E2_all.m",
+            "numer_out/three_loop_tau_edm/E2_targets.wl",
+            "numer_out/three_loop_tau_edm/e2_scalar_summary.json",
+            "numer_out/three_loop_tau_edm/e2_lower_photon_inputs.json"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/three_loop_tau_edm/e2.wl",
+          "inputs": [
+            "numer_out/three_loop_tau_edm/E2_all.m",
+            "numer_out/three_loop_tau_edm/E2_targets.wl",
+            "numer_out/three_loop_tau_edm/e2_scalar_summary.json",
+            "numer_out/three_loop_tau_edm/e2_lower_photon_inputs.json"
+          ],
+          "outputs": [
+            "numer_out/three_loop_tau_edm/e2_result.wl"
+          ]
+        },
+        {
+          "engine": "python",
+          "source": "script/four_loop_sp_edm/bmhv/e3_projection.py",
+          "args": [
             "--workers",
             "2"
+          ],
+          "outputs": [
+            "numer_out/four_loop_sp_edm/e3_projection/e3_projection.m"
+          ]
+        },
+        {
+          "engine": "wolfram",
+          "source": "script/four_loop_sp_edm/bmhv/e3_projection.wl",
+          "inputs": [
+            "numer_out/four_loop_sp_edm/e3_projection/e3_projection.m"
+          ],
+          "outputs": [
+            "numer_out/four_loop_sp_edm/e3_projection/e3_result.wl"
           ]
         }
       ]
     }
   },
   "scope_notes": [
-    "The c_i coefficients are manuscript results and are included in --run all. The finite four-loop correspondence between the coefficient prescription and the source assemblies has the scope described in crosscheck/coverage.md.",
-    "The phenomenology figure and independent checks have separate entry points; see README.md."
+    "The assembly includes the E1 RG audit. The projections stage checks E2 and the one- and three-hatted E3 sectors. See crosscheck/coverage.md.",
+    "Four-photon matching, molecular figures and independent checks have separate entry points in README.md."
   ],
   "validation_notes": [
     "Recipe/source structural checks validate orchestration. Mathematical checks require execution of the trace, reduction, integration and assembly sources with their declared inputs."

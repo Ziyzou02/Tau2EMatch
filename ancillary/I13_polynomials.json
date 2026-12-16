@@ -11244,9 +11244,6 @@
     "finite13_native_soft_check.wl": {
       "non_comment_code_identical": true
     },
-    "finite13_export.wl": {
-      "non_comment_code_identical": true
-    },
     "finite13_derive.wl": {
       "native_construction_code_identical": true
     }

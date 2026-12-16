@@ -548,30 +548,6 @@ hvBarRules = {Pair[Momentum[k1], Momentum[k1]] -> xb, Pair[Momentum[k2], Momentu
 hvToScalar[x_] :=
     Together[ExpandScalarProduct[x] /. hvBarRules];
 
-(* Antisymmetric-index substitution performs the determinant contraction
-   before multiplying large tensor sums. This is exact in barred space. *)
-
-hvFastBladeProject[term_, sector_] :=
-    Module[{rows, coefficient, expression, tensor12, tensor13, tensor23},
-        rows = Take[hvLightTag[#], 1]& /@ term[[1]];
-        coefficient = term[[2]] /. metricTag[a_, b_] :> Pair[hvLightTag[a], hvLightTag[b]];
-
-        tensor12 = hvTensor33 /. {LorentzIndex[hvC] -> rows[[1]], LorentzIndex[hvD] -> rows
-            [[2]]};
-        If[sector === "Mass",
-            expression = (-8 I / 192) coefficient tensor12,
-            tensor13 = hvTensor33 /. {LorentzIndex[hvC] -> rows[[1]], LorentzIndex[hvD] ->
-                rows[[3]]};
-            tensor23 = hvTensor33 /. {LorentzIndex[hvC] -> rows[[2]], LorentzIndex[hvD] ->
-                rows[[3]]};
-            expression = (-16 I / 1536) coefficient (tensor12 Pair[rows[[3]], LorentzIndex[
-                hvRho]] - tensor13 Pair[rows[[2]], LorentzIndex[hvRho]] + tensor23 Pair[rows[[1]], LorentzIndex[
-                hvRho]]);
-            expression = expression /. Momentum[p] -> LorentzIndex[hvRho]
-        ];
-        hvToScalar[Contract[Expand[expression]]]
-    ];
-
 hvPhotonDen = x y w;
 
 hvRecords33 = {};
@@ -597,18 +573,8 @@ hvProjectedCombined =
     Association @
         Table[
             hvStart = AbsoluteTime[];
-            hvBladeScalars =
-                MapIndexed[
-                    Function[{term, position},
-                        hvTermStart = AbsoluteTime[];
-                        hvTermScalar = hvFastBladeProject[term, sector];
-                        Print["BMHV blade ", sector, " ", First[position], "/", Length[hvCombinedBlades[
-                            sector]], " seconds ", AbsoluteTime[] - hvTermStart];
-                        hvTermScalar
-                    ],
-                    hvCombinedBlades[sector]
-                ];
-            hvScalar = Together[Total[hvBladeScalars] / hvPhotonDen];
+            hvScalar = hvToScalar[Contract[Expand[hvTensor33 hvCombinedTraces[sector]]]] /
+                hvPhotonDen;
             Print["BMHV combined rank3 ", sector, " seconds ", AbsoluteTime[] - hvStart];
             sector -> hvScalar,
             {sector, {"Mass", "Momentum"}}

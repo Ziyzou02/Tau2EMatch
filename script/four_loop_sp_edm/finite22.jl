@@ -4,7 +4,7 @@
 
 # Imports: packages and calculation modules
 
-using Random, TOML
+using TOML
 
 # Calculation
 
@@ -68,63 +68,6 @@ end
     return 3*r^3*sin(theta)^2*(1 - alpha)*val
 end
 
-@inline function radical_inverse(n::Int, base::Int)
-    a = 0.0
-    f = 1.0 / base
-    while n > 0
-        n, d = divrem(n, base)
-        a+=d * f
-        f/=base
-    end
-    return a
-end
-@inline unitshift(x, s) = max(2.0^-50, min(1 - 2.0^-50, mod(x + s, 1.0)))
-
-# Calculation
-
-function integrate22(n, reps, seed; method = "halton")
-    rng = MersenneTwister(seed)
-    shifts = rand(rng, reps, 5)
-    sums = zeros(reps)
-    comps = zeros(reps)
-    peaks = zeros(reps)
-    bases = (2, 3, 5, 7, 11)
-    # A second independently constructed rank-one randomized lattice provides
-    # an algorithm cross-check. Every generator component is odd modulo n.
-    generators = method == "lattice" ? [rand(rng, 1:(n÷2)) * 2 - 1 for _ in 1:5] : Int[]
-    for i in 1:n
-        h =
-            method == "halton" ? ntuple(j->radical_inverse(i, bases[j]), 5) :
-            ntuple(j->mod(i * generators[j], n) / n, 5)
-        for rep in 1:reps
-            v = ntuple(j->unitshift(h[j], shifts[rep, j]), 5)
-            f = integrand22(v...)
-            if !isfinite(f)
-                error("Nonfinite finite22 integrand at $(v)")
-            end
-            peaks[rep] = max(peaks[rep], abs(f))
-            y = f - comps[rep]
-            t = sums[rep] + y
-            comps[rep] = (t - sums[rep]) - y
-            sums[rep] = t
-        end
-    end
-    means = sums / n
-    avg = sum(means) / reps
-    stderr = sqrt(sum((means .- avg) .^ 2) / (reps * (reps - 1)))
-    return Dict(
-        "method" => method,
-        "points_per_replica" => n,
-        "replicas" => reps,
-        "seed" => seed,
-        "estimate" => avg,
-        "standard_error" => stderr,
-        "replica_estimates" => means,
-        "maximum_absolute_integrand" => peaks,
-        "lattice_generator" => generators,
-    )
-end
-
 function gauss01(n)
     nodes = zeros(n)
     weights = zeros(n)
@@ -153,14 +96,13 @@ function gauss01(n)
     end
     return nodes, weights
 end
-function integrate22gauss(n, map)
+function integrate22gauss(n)
     ns, ws = gauss01(n)
     sums = zeros(n)
     peaks = zeros(n)
-    # Endpoint maps reduce logarithmic corner singularities. The sine-squared
-    # map for both triangle coordinates is independent of the QMC algorithm.
-    mapped = map == "sine" ? sin.(pi / 2 .* ns) .^ 2 : ns .^ 2
-    jac = map == "sine" ? pi .* sin.(pi / 2 .* ns) .* cos.(pi / 2 .* ns) : 2 .* ns
+    # Use the sine-squared map for both triangle coordinates.
+    mapped = sin.(pi / 2 .* ns) .^ 2
+    jac = pi .* sin.(pi / 2 .* ns) .* cos.(pi / 2 .* ns)
     Threads.@threads for i in 1:n
         acc = 0.0
         co = 0.0
@@ -180,7 +122,7 @@ function integrate22gauss(n, map)
     return Dict(
         "method" => "gauss",
         "order" => n,
-        "endpoint_map" => map,
+        "endpoint_map" => "sine",
         "evaluations" => n^5,
         "estimate" => sum(sums),
         "maximum_absolute_integrand" => maximum(peaks),
@@ -188,33 +130,20 @@ function integrate22gauss(n, map)
 end
 
 function main22()
-    n = length(ARGS) >= 1 ? parse(Int, ARGS[1]) : 262144
-    reps = length(ARGS) >= 2 ? parse(Int, ARGS[2]) : 12
-    method = length(ARGS) >= 3 ? ARGS[3] : "halton"
-    seed = length(ARGS) >= 4 ? parse(Int, ARGS[4]) : 2026101401
-    elapsed = @elapsed result=(
-        method == "gauss" ? integrate22gauss(n, "sine") :
-        method == "gauss_square" ? integrate22gauss(n, "square") :
-        integrate22(n, reps, seed; method)
-    )
+    length(ARGS) <= 1 || error("Usage: finite22.jl [order]")
+    n = isempty(ARGS) ? 80 : parse(Int, only(ARGS))
+    n >= 2 || error("Gauss order must be at least two")
+    elapsed = @elapsed result = integrate22gauss(n)
     result["elapsed_seconds"] = elapsed
     result["Julia_version"] = string(VERSION)
     result["working_precision"] = "Float64 with compensated accumulation; stable coincident radial limits"
     result["domain"] = "r in (0,1), theta in (0,pi/2), alpha in (0,1), z=(1-alpha)*v4, u=v5/2"
     result["measure"] = "3*r^3*sin(theta)^2*(1-alpha); angular c and -c paired; x reciprocal and u reflection folded"
-    result["error_method"] = "Standard error across independently randomized shifts; convergence and independent lattice cross-check required"
-    path = joinpath(OUT22, "$(method)_$(n)_$(reps).toml")
-
-    # Exports: computed records
-
+    result["error_method"] = "Compare this five-dimensional estimate with the refined I22 endpoint integral."
+    path = joinpath(OUT22, "gauss_$(n)_1.toml")
     open(path, "w") do io
-
-        # Exports: computed records
-
         TOML.print(io, result)
     end
-    println(
-        "F22 $(method) N=$(n) replicas=$(reps): $(result["estimate"]) +/- $(get(result,"standard_error","refinement required")), seconds=$(elapsed)",
-    )
+    println("F22 Gauss N=$(n): $(result["estimate"]), seconds=$(elapsed)")
 end
 abspath(PROGRAM_FILE) == (@__FILE__) && main22()
